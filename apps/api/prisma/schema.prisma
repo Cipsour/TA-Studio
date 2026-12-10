@@ -1,0 +1,327 @@
+// TA Studio – schema MVP (đợt 1 + đợt 2, tạo sẵn để khỏi đổi cấu trúc giữa chừng)
+// Quy ước: tiền lưu bằng số nguyên VND (Int); token bí mật chỉ lưu hash SHA-256.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enum ────────────────────────────────────────────────────────────
+
+enum CustomerGroup {
+  TEACHER // Giáo viên, trung tâm nhỏ
+  SHOP // Hộ kinh doanh
+  ONLINE_SELLER // Người bán online, đặc sản
+  PERSONAL // Cá nhân, hội nhóm, CLB
+}
+
+enum PackageType {
+  SKETCH // Phác thảo – miễn phí, 1 vòng
+  SMALL_TOOL // Công cụ nhỏ – 2 vòng
+  MINI_APP // Mini app – 3 vòng
+}
+
+enum RequestStatus {
+  CHATTING // đang chat, lưu nháp 7 ngày
+  PENDING_EMAIL // đã gửi tên + email, chờ khách bấm xác nhận
+  CONFIRMED // đã xác nhận, chờ thầy duyệt (≤ 48 giờ)
+  NEED_INFO // thầy hỏi thêm
+  QUOTED // đã gửi báo giá
+  QUOTE_ACCEPTED // khách đồng ý báo giá, spec khoá v1
+  IN_PROGRESS // đang build
+  DEMO // có bản chạy thử, đang trong vòng góp ý
+  ACCEPTED_UNPAID // khách đã nghiệm thu, chờ chuyển khoản
+  DELIVERED // đã nhận tiền, đã bàn giao
+  PAUSED // khách im lặng > 14 ngày
+  REJECTED // thầy từ chối hoặc khách từ chối báo giá
+  EXPIRED // không xác nhận email sau 30 ngày / nháp quá 7 ngày
+}
+
+enum ChatRole {
+  USER
+  ASSISTANT
+}
+
+enum AiPurpose {
+  CHAT
+  SUMMARY
+  ANALYSIS
+  FEEDBACK_CLASSIFY
+}
+
+enum TokenPurpose {
+  EMAIL_CONFIRM
+}
+
+enum FeedbackKind {
+  BUG // sai so với spec – miễn phí, không tính vòng
+  IN_SCOPE // chỉnh trong phạm vi – tính vòng
+  OUT_OF_SCOPE // yêu cầu mới – báo giá riêng
+}
+
+enum FeedbackRoundStatus {
+  OPEN
+  SUBMITTED
+  AUTO_CLOSED // quá 3 ngày, coi như đồng ý
+  DONE
+}
+
+enum PaymentStatus {
+  PENDING
+  REMINDED
+  PAID
+  CANCELLED
+}
+
+// ─── Model ───────────────────────────────────────────────────────────
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String // argon2id
+  createdAt    DateTime @default(now())
+
+  events ProjectEvent[]
+}
+
+model Customer {
+  id        String    @id @default(cuid())
+  name      String    @db.VarChar(100)
+  email     String    @db.VarChar(254)
+  zalo      String?   @db.VarChar(20)
+  consentAt DateTime // thời điểm tick đồng ý xử lý dữ liệu cá nhân
+  createdAt DateTime  @default(now())
+  deletedAt DateTime? // xoá mềm khi hết hạn lưu trữ
+
+  requests ProjectRequest[]
+
+  @@index([email])
+}
+
+model ChatSession {
+  id         String         @id @default(cuid())
+  tokenHash  String         @unique // hash của sessionToken trong URL /chat/:sessionToken
+  group      CustomerGroup?
+  turnCount  Int            @default(0) // tối đa 10
+  tokenUsed  Int            @default(0) // tối đa ~20.000
+  aiDisabled Boolean        @default(false) // true khi chạm trần → câu hỏi cố định
+  ipHash     String // hash IP để rate limit 5 cuộc/IP/giờ, không lưu IP thô
+  summary    Json? // 6 mục đã chuẩn hoá (zod: IdeaSummary)
+  missing    String[] // mục còn thiếu khi hết lượt
+  expiresAt  DateTime // nháp giữ 7 ngày
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  messages ChatMessage[]
+  request  ProjectRequest?
+
+  @@index([ipHash, createdAt])
+}
+
+model ChatMessage {
+  id          String   @id @default(cuid())
+  sessionId   String
+  role        ChatRole
+  content     String // đã qua bộ lọc dữ liệu nhạy cảm
+  suggestions String[] // nút gợi ý kèm câu hỏi của AI
+  topic       Int? // mục 1..6 mà lượt này hỏi/trả lời
+  redacted    Boolean  @default(false) // true nếu bộ lọc đã che dữ liệu
+  createdAt   DateTime @default(now())
+
+  session ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
+}
+
+model AiUsage {
+  id           String    @id @default(cuid())
+  purpose      AiPurpose
+  model        String
+  inputTokens  Int
+  outputTokens Int
+  costMicroUsd Int // chi phí × 1.000.000, tính từ giá trong .env
+  requestId    String?
+  sessionId    String?
+  createdAt    DateTime  @default(now())
+
+  @@index([createdAt])
+}
+
+model ProjectRequest {
+  id                     String        @id @default(cuid())
+  code                   String        @unique // mã ngắn dễ đọc, vd TAS-2701-007
+  trackTokenHash         String        @unique // hash của projectToken trong /du-an/:projectToken
+  status                 RequestStatus @default(PENDING_EMAIL)
+  group                  CustomerGroup
+  customerId             String
+  chatSessionId          String        @unique
+  summary                Json // bản yêu cầu 6 mục khách đã bấm "Đúng ý"
+  outOfScope             Boolean       @default(false) // AI gắn cờ ý tưởng quá lớn
+  confirmedAt            DateTime?
+  reviewDueAt            DateTime? // confirmedAt + 48 giờ
+  rejectReason           String?
+  lastCustomerActivityAt DateTime      @default(now()) // để tạm dừng sau 14 ngày im lặng
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+
+  customer       Customer        @relation(fields: [customerId], references: [id])
+  chatSession    ChatSession     @relation(fields: [chatSessionId], references: [id])
+  analyses       AiAnalysis[]
+  emailTokens    EmailToken[]
+  quotes         Quote[]
+  specVersions   SpecVersion[]
+  demos          Demo[]
+  feedbackRounds FeedbackRound[]
+  payments       Payment[]
+  events         ProjectEvent[]
+
+  @@index([status, createdAt])
+}
+
+model AiAnalysis {
+  id                String      @id @default(cuid())
+  requestId         String
+  suggestedPackage  PackageType
+  screens           Json // [{ name, purpose }]
+  features          String[]
+  hasLogin          Boolean
+  hasReport         Boolean
+  difficulty        Int // 1..5
+  risks             String[]
+  followUpQuestions String[] // tối đa 3
+  estimatedPrice    Int // VND, từ hàm tính giá trong packages/shared
+  priceBreakdown    Json // từng dòng của công thức để admin xem
+  source            String      @default("ai") // "ai" | "manual" khi AI tắt
+  createdAt         DateTime    @default(now())
+
+  request ProjectRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, createdAt])
+}
+
+model EmailToken {
+  id        String       @id @default(cuid())
+  requestId String
+  purpose   TokenPurpose
+  tokenHash String       @unique // 128-bit ngẫu nhiên, chỉ lưu hash
+  expiresAt DateTime // 7 ngày
+  usedAt    DateTime? // dùng 1 lần
+  createdAt DateTime     @default(now())
+
+  request ProjectRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
+}
+
+model Quote {
+  id              String      @id @default(cuid())
+  requestId       String
+  package         PackageType
+  price           Int // VND, giá thầy chốt
+  includedRounds  Int // 1 | 2 | 3
+  extraRoundPrice Int // 20% giá gói, tối thiểu 200.000
+  deliveryDays    Int
+  note            String?
+  pdfPath         String? // đợt 2
+  sentAt          DateTime?
+  acceptedAt      DateTime?
+  declinedAt      DateTime?
+  createdAt       DateTime    @default(now())
+
+  request ProjectRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
+}
+
+model SpecVersion {
+  id        String   @id @default(cuid())
+  requestId String
+  version   Int // 1 = bản khoá khi đồng ý báo giá
+  markdown  String // nội dung SPEC.md
+  lockedAt  DateTime @default(now())
+
+  request ProjectRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@unique([requestId, version])
+}
+
+model Demo {
+  id                String    @id @default(cuid())
+  requestId         String
+  url               String
+  label             String    @default("Bản chạy thử")
+  reviewedByAdminAt DateTime? // thầy đã xem trước khi khách thấy
+  publishedAt       DateTime? // khách thấy được
+  disabledAt        DateTime? // tắt sau 30 ngày nếu chưa thanh toán
+  createdAt         DateTime  @default(now())
+
+  request ProjectRequest  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  rounds  FeedbackRound[]
+
+  @@index([requestId])
+}
+
+model FeedbackRound {
+  id          String              @id @default(cuid())
+  requestId   String
+  demoId      String
+  number      Int // 1, 2, 3…
+  isPaidExtra Boolean             @default(false) // vượt số vòng của gói
+  status      FeedbackRoundStatus @default(OPEN)
+  dueAt       DateTime // demo publishedAt + 3 ngày
+  submittedAt DateTime?
+  createdAt   DateTime            @default(now())
+
+  request ProjectRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  demo    Demo           @relation(fields: [demoId], references: [id])
+  items   FeedbackItem[]
+
+  @@unique([requestId, number])
+}
+
+model FeedbackItem {
+  id        String        @id @default(cuid())
+  roundId   String
+  content   String        @db.VarChar(1000)
+  aiKind    FeedbackKind? // AI đề xuất
+  finalKind FeedbackKind? // thầy duyệt
+  createdAt DateTime      @default(now())
+
+  round FeedbackRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  requestId      String
+  amount         Int // VND
+  transferNote   String // nội dung chuyển khoản, vd "TAS2701007"
+  status         PaymentStatus @default(PENDING)
+  reminderCount  Int           @default(0) // tối đa 2
+  lastRemindedAt DateTime?
+  paidAt         DateTime? // thầy bấm xác nhận đã nhận tiền
+  createdAt      DateTime      @default(now())
+
+  request ProjectRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+}
+
+model ProjectEvent {
+  id         String         @id @default(cuid())
+  requestId  String
+  fromStatus RequestStatus?
+  toStatus   RequestStatus
+  actor      String // "customer" | "admin" | "system"
+  adminId    String?
+  note       String?
+  createdAt  DateTime       @default(now())
+
+  request ProjectRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  admin   AdminUser?     @relation(fields: [adminId], references: [id])
+
+  @@index([requestId, createdAt])
+}
