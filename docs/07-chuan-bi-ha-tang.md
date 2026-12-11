@@ -15,7 +15,7 @@ Thầy chỉ cần nhắn cho Claude câu "đã điền X", không gửi giá tr
 | B3 | Cloudflare Turnstile | 5 phút | T14 | ☐ |
 | B4 | VPS: kiểm tra, DNS, database, sao lưu | 30 phút | T21 (DB dùng được từ T04) | ☐ |
 | B5 | Số liệu + ảnh LMS cho showcase | 30 phút | T07 | ☐ |
-| B6 | Chốt hệ số giá, màu, logo | 5 phút | T05, T07 | ☐ |
+| B6 | Chốt hệ số giá, màu, logo | 5 phút | T05, T07 | Hệ số 50% ✅ · chờ mã màu + logo TA Tech Academy |
 
 ---
 

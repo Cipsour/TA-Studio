@@ -28,7 +28,7 @@ Web hiện giá dạng "từ…". Phân tích AI và số ước tính chỉ th�
 | Công cụ nhỏ | 1 việc, 2–3 màn: quiz, sổ nợ, thu quỹ, đặt trước, tích điểm | 0–2 triệu đ (miễn phí nếu cho làm case study) | 3–7 ngày | 2 |
 | Mini app | 1–3 màn hình, có lưu dữ liệu | từ 1,5 triệu đ | 5–7 ngày | 3 |
 
-**Công thức ước giá:** `1.000.000 + 400.000 × số màn hình + 800.000 nếu có đăng nhập + 500.000 nếu có báo cáo`. Gói Công cụ nhỏ lấy 50% kết quả công thức *(đề xuất, chưa chốt)*.
+**Công thức ước giá:** `1.000.000 + 400.000 × số màn hình + 800.000 nếu có đăng nhập + 500.000 nếu có báo cáo`. Gói Công cụ nhỏ lấy 50% kết quả công thức.
 
 Ví dụ: quiz 3 màn, không đăng nhập, không báo cáo → 2.200.000 × 50% = **1.100.000 đ**. Mini app 3 màn, có đăng nhập và báo cáo → **3.500.000 đ**.
 
@@ -105,8 +105,8 @@ Chỉ số đề xuất, đo đến 31/03/2027:
 
 Còn bỏ ngỏ:
 
-- [ ] Hệ số 50% cho gói Công cụ nhỏ: đề xuất, chưa chốt.
-- [ ] Màu, logo TA Studio: canvas đang dùng xanh lục đậm + vàng, phông Be Vietnam Pro.
+- [x] Hệ số 50% cho gói Công cụ nhỏ: đã chốt 11/12/2026.
+- [ ] Màu, logo: đã chốt dùng nhận diện TA Tech Academy, chờ thầy gửi mã màu + logo SVG/PNG.
 - [ ] Số liệu thật của LMS cho showcase (số lớp, số học sinh, giờ tiết kiệm) + ảnh chụp.
 - [ ] Game quiz từ Excel: không nằm trong đợt 1; thêm vào showcase khi thầy đã dùng trên lớp.
 - [ ] Tài liệu `claude/ai-kit/INDEX.md` chưa có trong repo.

@@ -19,6 +19,6 @@ Nhật ký quyết định. Muốn đổi thì ghi thêm dòng mới, không xo�
 | Q13 | Repo `ta-studio`, pnpm monorepo, subdomain `studio`, database `ta_studio` riêng trên instance PostgreSQL hiện có, Nginx + PM2, không Docker, không wildcard `*.demo` | Tách riêng để lỗi bên này không làm sập LMS | Chốt |
 | Q14 | Ra mắt 2 đợt: 11/01/2027 và 08/02/2027, 8 giờ/tuần | Kịp đầu HK2 | Chốt |
 | Q15 | Không nhận: hoá đơn điện tử, kê khai thuế, POS đầy đủ, app lên store, thanh toán online tự động, sàn TMĐT, hệ thống cả trường/chuỗi | Đã có gói miễn phí hoặc rẻ của hãng lớn; TA Studio chỉ làm công cụ nhỏ đúng một việc | Chốt |
-| Q16 | Gói Công cụ nhỏ lấy 50% kết quả công thức ước giá | Công thức cho game quiz 3 màn ra 2,2 triệu, vượt khung 0–2 triệu | Đề xuất, chưa chốt |
-| Q17 | Màu xanh lục đậm + vàng, phông Be Vietnam Pro | Chưa có bộ nhận diện TA Tech Academy | Tạm dùng |
+| Q16 | Gói Công cụ nhỏ lấy 50% kết quả công thức ước giá | Công thức cho game quiz 3 màn ra 2,2 triệu, vượt khung 0–2 triệu | Chốt (11/12/2026) |
+| Q17 | Dùng bộ nhận diện TA Tech Academy (màu, logo). Đến khi có file thì tạm dùng xanh lục đậm + vàng, phông Be Vietnam Pro; màu chỉ nằm trong design token | Thống nhất thương hiệu với TA Tech Academy | Chốt, chờ thầy gửi mã màu + logo |
 | Q18 | Nếu cuối tuần 3 trễ hơn 3 giờ thì dời micro (T15) sang đợt 2 | Đợt 1 cần 37,5 giờ, quỹ thời gian khoảng 36 giờ | Chốt |
