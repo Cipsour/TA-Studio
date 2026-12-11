@@ -25,6 +25,8 @@ Mới có tài liệu thiết kế và schema dữ liệu, chưa có code. Phiê
 | [`docs/04-ke-hoach-task.md`](docs/04-ke-hoach-task.md) | Kế hoạch task ≤ 2 giờ, có tiêu chí "Xong khi" |
 | [`docs/05-ban-giao.md`](docs/05-ban-giao.md) | Lời bàn giao để mở phiên Claude Code |
 | [`docs/06-y-tuong.md`](docs/06-y-tuong.md) | 17 ý tưởng sản phẩm, gom vào 3 khối code dùng chung |
+| [`docs/07-chuan-bi-ha-tang.md`](docs/07-chuan-bi-ha-tang.md) | Việc thầy chuẩn bị: API key, email, Turnstile, VPS, số liệu LMS |
+| [`deploy/`](deploy/) | Script VPS (kiểm tra, tạo DB, sao lưu), Nginx, PM2 |
 | [`apps/api/prisma/schema.prisma`](apps/api/prisma/schema.prisma) | Schema PostgreSQL |
 | [`CLAUDE.md`](CLAUDE.md) | Quy chuẩn cho Claude Code |
 
