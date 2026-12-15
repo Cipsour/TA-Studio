@@ -23,3 +23,4 @@ Nhật ký quyết định. Muốn đổi thì ghi thêm dòng mới, không xo�
 | Q17 | Dùng bộ nhận diện TA Tech Academy (màu, logo). Đến khi có file thì tạm dùng xanh lục đậm + vàng, phông Be Vietnam Pro; màu chỉ nằm trong design token | Thống nhất thương hiệu với TA Tech Academy | Chốt, chờ thầy gửi mã màu + logo |
 | Q18 | Nếu cuối tuần 3 trễ hơn 3 giờ thì dời micro (T15) sang đợt 2 | Đợt 1 cần 37,5 giờ, quỹ thời gian khoảng 36 giờ | Chốt |
 | Q19 | Triển khai TA Studio trên Vercel (web + Serverless API + Cron J1) và Neon/Supabase PostgreSQL thay vì VPS `14.225.46.204` | VPS đang gánh sẵn LMS/Mathos và ổ đĩa còn ít (~3,8 GB); Vercel + Neon miễn phí, tự cấp HTTPS và cô lập 100% | Chốt (15/12/2026) |
+| Q20 | Trang chủ viết lại theo giọng cá nhân (xem `design/README.md`). Đề xuất thêm: tiêu đề dùng phông có chân Lora, tên hiển thị "Tuấn Anh Studio" | Bản cũ trông như AI làm; tham khảo nhatanh.ai, designjoy.co | Bố cục + chữ: chốt (15/12/2026). Phông + tên: chờ thầy |
