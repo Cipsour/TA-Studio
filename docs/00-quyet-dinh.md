@@ -22,3 +22,4 @@ Nhật ký quyết định. Muốn đổi thì ghi thêm dòng mới, không xo�
 | Q16 | Gói Công cụ nhỏ lấy 50% kết quả công thức ước giá | Công thức cho game quiz 3 màn ra 2,2 triệu, vượt khung 0–2 triệu | Chốt (11/12/2026) |
 | Q17 | Dùng bộ nhận diện TA Tech Academy (màu, logo). Đến khi có file thì tạm dùng xanh lục đậm + vàng, phông Be Vietnam Pro; màu chỉ nằm trong design token | Thống nhất thương hiệu với TA Tech Academy | Chốt, chờ thầy gửi mã màu + logo |
 | Q18 | Nếu cuối tuần 3 trễ hơn 3 giờ thì dời micro (T15) sang đợt 2 | Đợt 1 cần 37,5 giờ, quỹ thời gian khoảng 36 giờ | Chốt |
+| Q19 | Triển khai TA Studio trên Vercel (web + Serverless API + Cron J1) và Neon/Supabase PostgreSQL thay vì VPS `14.225.46.204` | VPS đang gánh sẵn LMS/Mathos và ổ đĩa còn ít (~3,8 GB); Vercel + Neon miễn phí, tự cấp HTTPS và cô lập 100% | Chốt (15/12/2026) |

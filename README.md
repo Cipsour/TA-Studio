@@ -7,11 +7,11 @@ Khách bấm link (Zalo/Facebook/QR) → chat với AI → AI phân tích → kh
 
 ## Trạng thái
 
-Mới có tài liệu thiết kế và schema dữ liệu, chưa có code. Phiên code đầu tiên làm task T01–T05, xem `docs/05-ban-giao.md`.
+Đã hoàn thiện mã nguồn MVP Đợt 1 (`packages/shared`, `apps/api`, `apps/web`) và cấu hình deploy miễn phí lên **Vercel + Neon** (`vercel.json`, `api/index.ts`). Xem hướng dẫn deploy nhanh tại [`docs/09-deploy-vercel.md`](docs/09-deploy-vercel.md).
 
 | Mốc | Ngày | Nội dung |
 |---|---|---|
-| Đợt 1 | 11/01/2027 | Landing, chat AI, phân tích AI, email xác nhận, admin tối thiểu, deploy |
+| Đợt 1 | 11/01/2027 | Landing, chat AI 6 mục, phân tích AI + công thức giá, email xác nhận, admin duyệt yêu cầu, deploy Vercel + Neon |
 | Đợt 2 | 08/02/2027 | Báo giá PDF, đồng ý báo giá, trang theo dõi + vòng góp ý, gói việc cho Claude, nghiệm thu + VietQR |
 
 ## Tài liệu
@@ -26,12 +26,12 @@ Mới có tài liệu thiết kế và schema dữ liệu, chưa có code. Phiê
 | [`docs/05-ban-giao.md`](docs/05-ban-giao.md) | Lời bàn giao để mở phiên Claude Code |
 | [`docs/06-y-tuong.md`](docs/06-y-tuong.md) | 17 ý tưởng sản phẩm, gom vào 3 khối code dùng chung |
 | [`docs/07-chuan-bi-ha-tang.md`](docs/07-chuan-bi-ha-tang.md) | Việc thầy chuẩn bị: API key, email, Turnstile, VPS, số liệu LMS |
-| [`deploy/`](deploy/) | Script VPS (kiểm tra, tạo DB, sao lưu), Nginx, PM2 |
-| [`apps/api/prisma/schema.prisma`](apps/api/prisma/schema.prisma) | Schema PostgreSQL |
+| [`docs/08-website-hien-tai.md`](docs/08-website-hien-tai.md) | Token thiết kế TA Tech Academy |
+| [`docs/09-deploy-vercel.md`](docs/09-deploy-vercel.md) | Hướng dẫn deploy 0đ lên Vercel + Neon |
+| [`deploy/`](deploy/) | Script VPS (tuỳ chọn nếu tự host) |
+| [`apps/api/prisma/schema.prisma`](apps/api/prisma/schema.prisma) | Schema PostgreSQL (15 bảng) |
 | [`CLAUDE.md`](CLAUDE.md) | Quy chuẩn cho Claude Code |
-
-Thiết kế (canvas) và bản gốc spec nằm trên claude.ai: *TA Studio – Website MVP* và *TA Studio – Spec MVP v1*.
 
 ## Stack
 
-pnpm monorepo · React 19 + Vite + TypeScript strict + Tailwind 4 · Express + zod · Prisma + PostgreSQL · Claude API (Haiku) · Nginx + PM2 trên VPS Ubuntu.
+pnpm monorepo · React 19 + Vite + TypeScript strict + Tailwind 4 · Express + zod · Prisma + PostgreSQL (Neon/Supabase) · Claude API (Haiku) · Vercel (Frontend + Serverless API + Cron).

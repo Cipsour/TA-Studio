@@ -1,0 +1,58 @@
+# 09 · Hướng dẫn Deploy TA Studio lên Vercel + Neon (0 USD/tháng)
+
+Hướng dẫn này giúp đưa `TA-Studio` chạy thật hoàn toàn tách biệt khỏi VPS `14.225.46.204`, dùng tên miền miễn phí `*.vercel.app` (hoặc gắn thêm `studio.tuananhtinhoc.info.vn` sau).
+
+## Bước 1 · Tạo Database PostgreSQL miễn phí trên Neon (2 phút)
+
+1. Vào **https://neon.tech** → đăng nhập bằng GitHub.
+2. Bấm **New Project**:
+   - Name: `ta-studio`
+   - Region: **Singapore (`ap-southeast-1`)** cho tốc độ tốt từ Việt Nam.
+3. Chép chuỗi kết nối **Connection string** (dạng `postgresql://...@...-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`).
+4. Tạo 15 bảng và tài khoản admin từ máy của bạn (chạy 1 lần duy nhất):
+
+```bash
+# Đặt DATABASE_URL, ADMIN_EMAIL, ADMIN_INITIAL_PASSWORD vào file .env ở gốc repo
+pnpm install
+pnpm db:push
+pnpm db:seed
+```
+
+## Bước 2 · Import repo lên Vercel (3 phút)
+
+1. Vào **https://vercel.com** → đăng nhập bằng GitHub → **Add New → Project**.
+2. Chọn repo **`Cipsour/TA-Studio`** (nhánh mặc định `claude/determined-mendel-oqgi4v`).
+3. Vercel tự đọc [vercel.json](../vercel.json):
+   - Build Command: `pnpm build`
+   - Output Directory: `apps/web/dist`
+   - API Serverless: `api/index.ts` (tự nhận mọi route `/api/v1/*`)
+   - Cron Job J1: `/api/v1/cron/expire-drafts` (tự chạy hằng ngày 08:00 giờ VN)
+4. Trong mục **Environment Variables**, thêm các biến sau:
+
+| Biến | Bắt buộc? | Giá trị gợi ý |
+|---|---|---|
+| `DATABASE_URL` | Bắt buộc | Connection string từ Neon (Bước 1) |
+| `PUBLIC_BASE_URL` | Bắt buộc | `https://<ten-project>.vercel.app` (hoặc `https://studio.tuananhtinhoc.info.vn`) |
+| `SESSION_SECRET` | Bắt buộc | Chuỗi ngẫu nhiên ≥ 32 ký tự |
+| `CRON_SECRET` | Nên có | Chuỗi ngẫu nhiên ≥ 24 ký tự |
+| `ANTHROPIC_API_KEY` | Tuỳ chọn* | Key từ console.anthropic.com (*nếu để trống, chat tự chạy bộ 6 câu hỏi cố định, không lỗi*) |
+| `RESEND_API_KEY` | Tuỳ chọn* | Key từ resend.com (*nếu để trống, chế độ thử hiện sẵn link xác nhận*) |
+| `EMAIL_FROM` | Khi dùng Resend | `TA Studio <studio@tuananhtinhoc.info.vn>` |
+| `ADMIN_NOTIFY_EMAIL` | Nên có | `nguyentuananh.career@gmail.com` |
+| `TURNSTILE_SITE_KEY` | Tuỳ chọn | Site key từ Cloudflare Turnstile |
+| `TURNSTILE_SECRET_KEY` | Tuỳ chọn | Secret key từ Cloudflare Turnstile |
+| `PUBLIC_ZALO_LINK` | Mặc định sẵn | `https://zalo.me/0901315275` |
+
+5. Bấm **Deploy** và chờ ~1–2 phút.
+
+## Bước 3 · Kiểm tra sau khi Deploy
+
+1. Mở `https://<ten-project>.vercel.app/api/v1/health` → phải trả `{"ok":true,"db":"connected",...}`.
+2. Mở trang chủ `/` trên điện thoại → bấm **Tôi là: Giáo viên** → chat thử hết 6 mục → gửi yêu cầu.
+3. Mở `/admin/dang-nhap` → đăng nhập bằng `ADMIN_EMAIL` + `ADMIN_INITIAL_PASSWORD` đã seed ở Bước 1.
+
+## Bước 4 · Gắn tên miền riêng `studio.tuananhtinhoc.info.vn` (khi muốn)
+
+1. Trong Vercel Project → **Settings → Domains** → thêm `studio.tuananhtinhoc.info.vn`.
+2. Ở nơi quản lý DNS của `tuananhtinhoc.info.vn`, thêm đúng bản ghi `CNAME studio → cname.vercel-dns.com` mà Vercel hiển thị.
+3. Cập nhật `PUBLIC_BASE_URL=https://studio.tuananhtinhoc.info.vn` trong Vercel Environment Variables và bấm **Redeploy**.
