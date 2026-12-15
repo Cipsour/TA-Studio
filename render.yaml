@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: ta-studio
+    runtime: node
+    plan: free
+    region: singapore
+    branch: claude/determined-mendel-oqgi4v
+    buildCommand: pnpm install --prod=false && pnpm build
+    startCommand: pnpm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        value: nguyentuananh.career@gmail.com
+      - key: ADMIN_INITIAL_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: PUBLIC_ZALO_LINK
+        value: https://zalo.me/0901315275
+      - key: ADMIN_NOTIFY_EMAIL
+        value: nguyentuananh.career@gmail.com
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false

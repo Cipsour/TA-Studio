@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import express, {
   type Express,
   type NextFunction,
@@ -12,20 +15,23 @@ import { getEnv } from "./env.js";
 import { adminRouter } from "./routes/admin.js";
 import { publicRouter } from "./routes/public.js";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const WEB_DIST_DIR = path.resolve(__dirname, "../../web/dist");
+
 export function createApp(): Express {
   const env = getEnv();
   const app = express();
 
   app.set("trust proxy", 1);
-  app.use(helmet());
+  app.use(helmet({ contentSecurityPolicy: false }));
   app.use(
     cors({
       origin: (origin, cb) => {
-        // Cho phép same-origin (không gửi Origin header) hoặc đúng PUBLIC_BASE_URL / preview Vercel
         if (!origin) return cb(null, true);
         if (
           origin === env.PUBLIC_BASE_URL ||
           origin.endsWith(".vercel.app") ||
+          origin.endsWith(".onrender.com") ||
           origin === "http://localhost:5173"
         ) {
           return cb(null, true);
@@ -49,6 +55,23 @@ export function createApp(): Express {
       },
     });
   });
+
+  // Phục vụ giao diện React (apps/web/dist) khi chạy trên Render / VPS
+  const indexHtmlPath = path.join(WEB_DIST_DIR, "index.html");
+  if (fs.existsSync(indexHtmlPath)) {
+    app.use(
+      "/assets",
+      express.static(path.join(WEB_DIST_DIR, "assets"), {
+        maxAge: "1y",
+        immutable: true,
+      }),
+    );
+    app.use(express.static(WEB_DIST_DIR, { index: false }));
+    app.get("*", (_req: Request, res: Response) => {
+      res.setHeader("Cache-Control", "no-cache");
+      res.sendFile(indexHtmlPath);
+    });
+  }
 
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (err instanceof InvalidTransitionError) {

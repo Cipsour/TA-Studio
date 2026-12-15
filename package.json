@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "pnpm --parallel --filter web --filter api dev",
     "build": "pnpm --filter @ta-studio/shared build && pnpm --filter api build && pnpm --filter web build",
+    "start": "node scripts/start-render.mjs",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "db:generate": "pnpm --filter api prisma generate",

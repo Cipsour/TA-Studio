@@ -39,7 +39,14 @@ let cachedEnv: AppEnv | null = null;
 
 export function getEnv(): AppEnv {
   if (cachedEnv) return cachedEnv;
-  const parsed = EnvSchema.safeParse(process.env);
+  const rawEnv = {
+    ...process.env,
+    PUBLIC_BASE_URL:
+      process.env.PUBLIC_BASE_URL ||
+      process.env.RENDER_EXTERNAL_URL ||
+      undefined,
+  };
+  const parsed = EnvSchema.safeParse(rawEnv);
   if (!parsed.success) {
     const issues = parsed.error.issues
       .map((i) => `  - ${i.path.join(".")}: ${i.message}`)
