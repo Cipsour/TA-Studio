@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/* Token thiết kế TA Tech Academy (docs/08-website-hien-tai.md & Q17) */
+:root {
+  --ta-font: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ta-bg: #f9fbf9;
+  --ta-surface: #ffffff;
+  --ta-surface-soft: #f1f6f2;
+  --ta-surface-tint: #e5f0e9;
+  --ta-border: #d5dfd6;
+  --ta-ink: #193e38;
+  --ta-ink-sub: #425e56;
+  --ta-primary: #126352;
+  --ta-primary-hover: #0d4e40;
+  --ta-accent: #d8f6ad;
+  --ta-dark-from: #173e35;
+  --ta-dark-to: #254f43;
+  --ta-danger: #b91c1c;
+  --ta-danger-bg: #fee2e2;
+  --ta-warn: #9a3412;
+  --ta-warn-bg: #ffedd5;
+  --ta-grid-line: rgba(25, 62, 56, 0.055);
+}
+
+.dark {
+  --ta-bg: #0c1f1b;
+  --ta-surface: #132d27;
+  --ta-surface-soft: #17362f;
+  --ta-surface-tint: #1d433a;
+  --ta-border: #264f45;
+  --ta-ink: #f1f8f5;
+  --ta-ink-sub: #b7d0c7;
+  --ta-primary: #22997f;
+  --ta-primary-hover: #2cb395;
+  --ta-accent: #d8f6ad;
+  --ta-dark-from: #0a1916;
+  --ta-dark-to: #15332b;
+  --ta-danger: #fca5a5;
+  --ta-danger-bg: rgba(185, 28, 28, 0.25);
+  --ta-warn: #fdba74;
+  --ta-warn-bg: rgba(154, 52, 18, 0.28);
+  --ta-grid-line: rgba(216, 246, 173, 0.05);
+}
+
+html {
+  font-family: var(--ta-font);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--ta-bg);
+  color: var(--ta-ink);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    linear-gradient(to right, var(--ta-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ta-grid-line) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.03em;
+}
+
+.ta-card {
+  background-color: var(--ta-surface);
+  border: 1px solid var(--ta-border);
+  border-radius: 16px;
+}
+
+.ta-dark-block {
+  background: linear-gradient(135deg, var(--ta-dark-from) 0%, var(--ta-dark-to) 100%);
+  color: #ffffff;
+}
+
+.ta-btn-primary {
+  background-color: var(--ta-primary);
+  color: #ffffff;
+  border-radius: 10px;
+  min-height: 44px;
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+}
+
+.ta-btn-primary:hover:not(:disabled) {
+  background-color: var(--ta-primary-hover);
+}
+
+.ta-btn-outline {
+  background-color: var(--ta-surface);
+  color: var(--ta-ink);
+  border: 1.5px solid var(--ta-border);
+  border-radius: 10px;
+  min-height: 44px;
+  font-weight: 600;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.ta-btn-outline:hover:not(:disabled) {
+  border-color: var(--ta-primary);
+  color: var(--ta-primary);
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--ta-primary);
+  outline-offset: 2px;
+}
