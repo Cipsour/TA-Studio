@@ -95,11 +95,15 @@ let cachedEnv: AppEnv | null = null;
 
 export function getEnv(): AppEnv {
   if (cachedEnv) return cachedEnv;
+  const cleaned: Record<string, string | undefined> = {};
+  for (const [key, val] of Object.entries(process.env)) {
+    cleaned[key] = typeof val === "string" && val.trim() === "" ? undefined : val;
+  }
   const rawEnv = {
-    ...process.env,
+    ...cleaned,
     PUBLIC_BASE_URL:
-      process.env.PUBLIC_BASE_URL ||
-      process.env.RENDER_EXTERNAL_URL ||
+      cleaned.PUBLIC_BASE_URL ||
+      cleaned.RENDER_EXTERNAL_URL ||
       undefined,
   };
   const parsed = EnvSchema.safeParse(rawEnv);

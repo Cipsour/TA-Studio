@@ -5,12 +5,14 @@ services:
     plan: free
     region: singapore
     branch: claude/determined-mendel-oqgi4v
-    buildCommand: pnpm install --prod=false && pnpm build
+    buildCommand: pnpm install --no-frozen-lockfile --prod=false && pnpm build
     startCommand: pnpm start
     healthCheckPath: /api/v1/health
     envVars:
+      # Chế độ chạy thử trên Render khi chưa điền Resend/Turnstile.
+      # Trước khi mở nhận khách thật, đổi NODE_ENV thành production và điền đủ RESEND_API_KEY + TURNSTILE_*.
       - key: NODE_ENV
-        value: production
+        value: development
       - key: DATABASE_URL
         sync: false
       - key: ADMIN_EMAIL

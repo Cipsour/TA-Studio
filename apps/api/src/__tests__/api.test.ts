@@ -115,6 +115,18 @@ describe("B1 production security guards (Resend, Turnstile, SESSION_SECRET)", ()
     expect(await verifyTurnstileToken("")).toBe(false);
   });
 
+  it("bỏ qua chuỗi rỗng từ biến môi trường chưa điền ở chế độ development/test", () => {
+    process.env.NODE_ENV = "development";
+    process.env.DATABASE_URL = "";
+    process.env.ADMIN_INITIAL_PASSWORD = "";
+    process.env.RESEND_API_KEY = "";
+    process.env.TURNSTILE_SECRET_KEY = "";
+    resetEnvCache();
+    const env = getEnv();
+    expect(env.DATABASE_URL).toBeUndefined();
+    expect(env.ADMIN_INITIAL_PASSWORD).toBeUndefined();
+  });
+
   it("verifyTurnstileToken cho qua ở test khi chưa đặt secret", async () => {
     process.env.NODE_ENV = "test";
     delete process.env.TURNSTILE_SECRET_KEY;
