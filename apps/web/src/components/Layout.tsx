@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, Moon, Sun, X } from "lucide-react";
-import { BRAND } from "../content/landing";
+import { BRAND, FINAL_CTA } from "../content/landing";
 
 interface LayoutProps {
   children: ReactNode;
@@ -66,7 +66,7 @@ export function Layout({ children, hideFooter = false }: LayoutProps) {
               className="whitespace-nowrap py-2 hover:underline"
               style={{ color: "var(--ta-ink)" }}
             >
-              Sản phẩm
+              Đã làm
             </a>
             <a
               href={isHome ? "#cach-lam" : "/#cach-lam"}
@@ -80,7 +80,7 @@ export function Layout({ children, hideFooter = false }: LayoutProps) {
               className="whitespace-nowrap py-2 hover:underline"
               style={{ color: "var(--ta-ink)" }}
             >
-              Bảng giá
+              Giá
             </a>
             <a
               href={isHome ? "#hoi-dap" : "/#hoi-dap"}
@@ -103,7 +103,7 @@ export function Layout({ children, hideFooter = false }: LayoutProps) {
               type="button"
               onClick={() => setDark((d) => !d)}
               aria-label={dark ? "Chuyển nền sáng" : "Chuyển nền tối"}
-              className="ta-btn-outline w-11 h-11 flex items-center justify-center cursor-pointer"
+              className="ta-btn-outline w-11 h-11 hidden sm:flex items-center justify-center cursor-pointer"
             >
               {dark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
             </button>
@@ -141,7 +141,7 @@ export function Layout({ children, hideFooter = false }: LayoutProps) {
               className="min-h-[44px] flex items-center font-medium"
               style={{ color: "var(--ta-ink)" }}
             >
-              Sản phẩm thật
+              Đã làm
             </a>
             <a
               href={isHome ? "#cach-lam" : "/#cach-lam"}
@@ -149,7 +149,7 @@ export function Layout({ children, hideFooter = false }: LayoutProps) {
               className="min-h-[44px] flex items-center font-medium"
               style={{ color: "var(--ta-ink)" }}
             >
-              Cách làm (4 bước)
+              Cách làm (3 bước)
             </a>
             <a
               href={isHome ? "#bang-gia" : "/#bang-gia"}
@@ -157,7 +157,7 @@ export function Layout({ children, hideFooter = false }: LayoutProps) {
               className="min-h-[44px] flex items-center font-medium"
               style={{ color: "var(--ta-ink)" }}
             >
-              Bảng giá 3 gói
+              Giá
             </a>
             <a
               href={isHome ? "#hoi-dap" : "/#hoi-dap"}
@@ -174,6 +174,15 @@ export function Layout({ children, hideFooter = false }: LayoutProps) {
             >
               Chính sách & dữ liệu
             </Link>
+            <button
+              type="button"
+              onClick={() => setDark((d) => !d)}
+              className="sm:hidden min-h-[44px] flex items-center gap-2 font-medium bg-transparent border-0 p-0 cursor-pointer text-left text-base"
+              style={{ color: "var(--ta-ink)" }}
+            >
+              {dark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+              {dark ? "Nền sáng" : "Nền tối"}
+            </button>
             <a
               href={BRAND.zaloUrl}
               target="_blank"
@@ -194,9 +203,10 @@ export function Layout({ children, hideFooter = false }: LayoutProps) {
           <div className="max-w-[1180px] mx-auto px-4 sm:px-5 py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
               <p className="text-2xl sm:text-[28px] font-extrabold leading-snug m-0">
-                Có một việc đang làm thủ công mỗi ngày?
+                {FINAL_CTA.title}
               </p>
-              <p className="text-base text-white/80 m-0">
+              <p className="text-lg text-white/85 m-0">{FINAL_CTA.subtitle}</p>
+              <p className="text-base text-white/70 m-0">
                 {BRAND.name} thuộc {BRAND.parent} · {BRAND.domain}
               </p>
               <div className="flex flex-wrap gap-4 pt-1 text-sm text-white/75">
@@ -215,7 +225,7 @@ export function Layout({ children, hideFooter = false }: LayoutProps) {
                 className="min-h-[48px] px-6 rounded-[10px] font-bold inline-flex items-center justify-center no-underline"
                 style={{ backgroundColor: "var(--ta-accent)", color: "#193E38" }}
               >
-                Chat kể ý tưởng
+                {FINAL_CTA.cta}
               </Link>
               <a
                 href={BRAND.zaloUrl}
