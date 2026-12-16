@@ -1,6 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import request from "supertest";
 import { createApp } from "../app.js";
+import {
+  CLOUDFLARE_TEST_SECRET,
+  DEV_SESSION_SECRET,
+  getEnv,
+  resetEnvCache,
+} from "../env.js";
 import {
   hashPassword,
   signSessionCookie,
@@ -8,6 +14,20 @@ import {
   verifySessionCookie,
 } from "../lib/crypto.js";
 import { buildFallbackAnalysis, buildFallbackSummary, getFixedNextTurn } from "../lib/ai.js";
+import { sendEmail } from "../lib/email.js";
+import { verifyTurnstileToken } from "../lib/turnstile.js";
+
+const originalEnv = { ...process.env };
+
+afterEach(() => {
+  for (const key of Object.keys(process.env)) {
+    if (!(key in originalEnv)) {
+      delete process.env[key];
+    }
+  }
+  Object.assign(process.env, originalEnv);
+  resetEnvCache();
+});
 
 describe("TA Studio API core routes & security", () => {
   const app = createApp();
@@ -37,6 +57,84 @@ describe("TA Studio API core routes & security", () => {
     const res = await request(app).get("/api/v1/khong-ton-tai");
     expect(res.status).toBe(404);
     expect(res.body.error.code).toBe("NOT_FOUND");
+  });
+});
+
+describe("B1 production security guards (Resend, Turnstile, SESSION_SECRET)", () => {
+  function setValidProdEnv() {
+    process.env.NODE_ENV = "production";
+    process.env.DATABASE_URL = "postgresql://user:pass@db.example.com/ta_studio";
+    process.env.SESSION_SECRET = "prod-secret-random-string-at-least-32-chars-01";
+    process.env.EMAIL_PROVIDER = "resend";
+    process.env.RESEND_API_KEY = "re_live_example_key_12345";
+    process.env.TURNSTILE_SITE_KEY = "0x4AAAAAAA_live_site_key";
+    process.env.TURNSTILE_SECRET_KEY = "0x4AAAAAAA_live_secret_key";
+    resetEnvCache();
+  }
+
+  it("chấp nhận cấu hình production khi đủ biến bắt buộc", () => {
+    setValidProdEnv();
+    const env = getEnv();
+    expect(env.NODE_ENV).toBe("production");
+    expect(env.RESEND_API_KEY).toBe("re_live_example_key_12345");
+  });
+
+  it("báo lỗi khởi động ở production nếu thiếu RESEND_API_KEY", () => {
+    setValidProdEnv();
+    delete process.env.RESEND_API_KEY;
+    resetEnvCache();
+    expect(() => getEnv()).toThrow(/RESEND_API_KEY/);
+  });
+
+  it("báo lỗi khởi động ở production nếu thiếu TURNSTILE_SECRET_KEY hoặc dùng key thử", () => {
+    setValidProdEnv();
+    delete process.env.TURNSTILE_SECRET_KEY;
+    resetEnvCache();
+    expect(() => getEnv()).toThrow(/TURNSTILE_SECRET_KEY/);
+
+    setValidProdEnv();
+    process.env.TURNSTILE_SECRET_KEY = CLOUDFLARE_TEST_SECRET;
+    resetEnvCache();
+    expect(() => getEnv()).toThrow(/TURNSTILE_SECRET_KEY/);
+  });
+
+  it("báo lỗi khởi động ở production nếu dùng SESSION_SECRET mặc định hoặc EMAIL_PROVIDER=console", () => {
+    setValidProdEnv();
+    process.env.SESSION_SECRET = DEV_SESSION_SECRET;
+    resetEnvCache();
+    expect(() => getEnv()).toThrow(/SESSION_SECRET/);
+
+    setValidProdEnv();
+    process.env.EMAIL_PROVIDER = "console";
+    resetEnvCache();
+    expect(() => getEnv()).toThrow(/EMAIL_PROVIDER/);
+  });
+
+  it("verifyTurnstileToken không cho qua ở production nếu token rỗng", async () => {
+    setValidProdEnv();
+    expect(await verifyTurnstileToken("")).toBe(false);
+  });
+
+  it("verifyTurnstileToken cho qua ở test khi chưa đặt secret", async () => {
+    process.env.NODE_ENV = "test";
+    delete process.env.TURNSTILE_SECRET_KEY;
+    resetEnvCache();
+    expect(await verifyTurnstileToken("")).toBe(true);
+  });
+
+  it("sendEmail không fallback sang console khi NODE_ENV=production", async () => {
+    setValidProdEnv();
+    process.env.EMAIL_PROVIDER = "smtp";
+    delete process.env.RESEND_API_KEY;
+    resetEnvCache();
+    const res = await sendEmail({
+      to: "user@example.com",
+      subject: "Test",
+      html: "<p>Test</p>",
+      text: "Test",
+    });
+    expect(res.delivered).toBe(false);
+    expect(res.provider).not.toBe("console");
   });
 });
 

@@ -29,3 +29,7 @@ services:
         sync: false
       - key: RESEND_API_KEY
         sync: false
+      - key: TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false

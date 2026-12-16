@@ -7,8 +7,14 @@ import {
   type IdeaSummary,
 } from "@ta-studio/shared";
 import { Layout } from "../components/Layout";
+import { TurnstileWidget } from "../components/TurnstileWidget";
 import { useSpeechInput } from "../hooks/useSpeechInput";
 import { ApiError, apiFetch } from "../lib/api";
+
+interface HealthResponse {
+  ok: boolean;
+  turnstileSiteKey?: string;
+}
 
 interface ChatMessageItem {
   id: string;
@@ -72,6 +78,8 @@ export function ChatPage() {
 
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(true);
+  const [turnstileSiteKey, setTurnstileSiteKey] = useState<string>("");
+  const [awaitingTurnstile, setAwaitingTurnstile] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [redactedWarn, setRedactedWarn] = useState(false);
@@ -97,6 +105,42 @@ export function ChatPage() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, summary, showContactForm, submitted]);
 
+  const createNewSession = useCallback(
+    async (turnstileToken: string) => {
+      setLoading(true);
+      setAwaitingTurnstile(false);
+      setError(null);
+      try {
+        const rawGroup = searchParams.get("nhom")?.toUpperCase();
+        const parsedGroup = CustomerGroupSchema.safeParse(rawGroup);
+        const data = await apiFetch<SessionResponse>("/api/v1/chat/sessions", {
+          method: "POST",
+          body: JSON.stringify({
+            group: parsedGroup.success ? parsedGroup.data : undefined,
+            turnstileToken,
+          }),
+        });
+        if (data.sessionToken) {
+          setSessionToken(data.sessionToken);
+          navigate(`/chat/${data.sessionToken}`, { replace: true });
+        }
+        setMessages(data.messages);
+        setTurnCount(data.turnCount);
+        setMaxTurns(data.maxTurns);
+        setSummary(data.summary);
+      } catch (err) {
+        setError(
+          err instanceof ApiError
+            ? err.message
+            : "Không thể khởi tạo cuộc trò chuyện. Vui lòng thử lại.",
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [navigate, searchParams],
+  );
+
   const initSession = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -111,36 +155,28 @@ export function ChatPage() {
         setMaxTurns(data.maxTurns);
         setSummary(data.summary);
         setSummaryDraft(data.summary);
+        setLoading(false);
         return;
       }
 
-      const rawGroup = searchParams.get("nhom")?.toUpperCase();
-      const parsedGroup = CustomerGroupSchema.safeParse(rawGroup);
-      const data = await apiFetch<SessionResponse>("/api/v1/chat/sessions", {
-        method: "POST",
-        body: JSON.stringify({
-          group: parsedGroup.success ? parsedGroup.data : undefined,
-          turnstileToken: "",
-        }),
-      });
-      if (data.sessionToken) {
-        setSessionToken(data.sessionToken);
-        navigate(`/chat/${data.sessionToken}`, { replace: true });
+      const health = await apiFetch<HealthResponse>("/api/v1/health");
+      if (health.turnstileSiteKey) {
+        setTurnstileSiteKey(health.turnstileSiteKey);
+        setAwaitingTurnstile(true);
+        setLoading(false);
+        return;
       }
-      setMessages(data.messages);
-      setTurnCount(data.turnCount);
-      setMaxTurns(data.maxTurns);
-      setSummary(data.summary);
+
+      await createNewSession("");
     } catch (err) {
       setError(
         err instanceof ApiError
           ? err.message
           : "Không thể khởi tạo cuộc trò chuyện. Vui lòng thử lại.",
       );
-    } finally {
       setLoading(false);
     }
-  }, [navigate, searchParams, urlToken]);
+  }, [createNewSession, urlToken]);
 
   useEffect(() => {
     void initSession();
@@ -355,6 +391,11 @@ export function ChatPage() {
               <p className="text-base" style={{ color: "var(--ta-ink-sub)" }}>
                 Đang mở cuộc trò chuyện…
               </p>
+            ) : awaitingTurnstile && turnstileSiteKey ? (
+              <TurnstileWidget
+                siteKey={turnstileSiteKey}
+                onVerify={(token) => void createNewSession(token)}
+              />
             ) : (
               messages.map((m) => (
                 <div

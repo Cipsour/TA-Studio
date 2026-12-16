@@ -1,37 +1,93 @@
 import { z } from "zod";
 
-const EnvSchema = z.object({
-  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  PORT: z.coerce.number().int().min(1).max(65535).default(3001),
-  PUBLIC_BASE_URL: z.string().url().default("http://localhost:5173"),
-  DATABASE_URL: z.string().min(1).optional(),
+export const DEV_SESSION_SECRET = "dev-only-change-me-session-secret-32chars";
+export const CLOUDFLARE_TEST_SECRET = "1x0000000000000000000000000000000AA";
 
-  ADMIN_EMAIL: z.string().email().optional(),
-  ADMIN_INITIAL_PASSWORD: z.string().min(8).optional(),
-  SESSION_SECRET: z
-    .string()
-    .min(16)
-    .default("dev-only-change-me-session-secret-32chars"),
+const EnvSchema = z
+  .object({
+    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    PORT: z.coerce.number().int().min(1).max(65535).default(3001),
+    PUBLIC_BASE_URL: z.string().url().default("http://localhost:5173"),
+    DATABASE_URL: z.string().min(1).optional(),
 
-  ANTHROPIC_API_KEY: z.string().optional(),
-  AI_MODEL_CHAT: z.string().default("claude-haiku-5-5"),
-  AI_MAX_TURNS: z.coerce.number().int().min(1).max(20).default(10),
-  AI_MAX_TOKENS_PER_SESSION: z.coerce.number().int().min(1000).default(20000),
-  AI_MONTHLY_CAP_USD: z.coerce.number().min(0).default(5),
-  AI_PRICE_INPUT_PER_MTOK: z.coerce.number().min(0).default(0.1),
-  AI_PRICE_OUTPUT_PER_MTOK: z.coerce.number().min(0).default(0.5),
+    ADMIN_EMAIL: z.string().email().optional(),
+    ADMIN_INITIAL_PASSWORD: z.string().min(8).optional(),
+    SESSION_SECRET: z.string().min(16).default(DEV_SESSION_SECRET),
 
-  EMAIL_PROVIDER: z.enum(["resend", "smtp", "console"]).default("resend"),
-  RESEND_API_KEY: z.string().optional(),
-  EMAIL_FROM: z.string().default("TA Studio <studio@tuananhtinhoc.info.vn>"),
-  ADMIN_NOTIFY_EMAIL: z.string().email().optional(),
+    ANTHROPIC_API_KEY: z.string().optional(),
+    AI_MODEL_CHAT: z.string().default("claude-haiku-5-5"),
+    AI_MAX_TURNS: z.coerce.number().int().min(1).max(20).default(10),
+    AI_MAX_TOKENS_PER_SESSION: z.coerce.number().int().min(1000).default(20000),
+    AI_MONTHLY_CAP_USD: z.coerce.number().min(0).default(5),
+    AI_PRICE_INPUT_PER_MTOK: z.coerce.number().min(0).default(0.1),
+    AI_PRICE_OUTPUT_PER_MTOK: z.coerce.number().min(0).default(0.5),
 
-  TURNSTILE_SITE_KEY: z.string().optional(),
-  TURNSTILE_SECRET_KEY: z.string().optional(),
+    EMAIL_PROVIDER: z.enum(["resend", "smtp", "console"]).default("resend"),
+    RESEND_API_KEY: z.string().optional(),
+    EMAIL_FROM: z.string().default("TA Studio <studio@tuananhtinhoc.info.vn>"),
+    ADMIN_NOTIFY_EMAIL: z.string().email().optional(),
 
-  CRON_SECRET: z.string().optional(),
-  PUBLIC_ZALO_LINK: z.string().default("https://zalo.me/0901315275"),
-});
+    TURNSTILE_SITE_KEY: z.string().optional(),
+    TURNSTILE_SECRET_KEY: z.string().optional(),
+
+    CRON_SECRET: z.string().optional(),
+    PUBLIC_ZALO_LINK: z.string().default("https://zalo.me/0901315275"),
+  })
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV !== "production") return;
+
+    if (!env.DATABASE_URL || env.DATABASE_URL.includes("CHANGE_ME")) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["DATABASE_URL"],
+        message: "Bắt buộc cấu hình DATABASE_URL thật ở môi trường production.",
+      });
+    }
+
+    if (env.SESSION_SECRET === DEV_SESSION_SECRET || env.SESSION_SECRET.length < 32) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["SESSION_SECRET"],
+        message: "SESSION_SECRET ở production phải là chuỗi ngẫu nhiên ≥ 32 ký tự.",
+      });
+    }
+
+    if (env.EMAIL_PROVIDER === "console") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["EMAIL_PROVIDER"],
+        message: "Không được dùng EMAIL_PROVIDER=console ở production.",
+      });
+    }
+
+    if (env.EMAIL_PROVIDER === "resend" && !env.RESEND_API_KEY?.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["RESEND_API_KEY"],
+        message: "Bắt buộc có RESEND_API_KEY ở production để gửi email xác nhận.",
+      });
+    }
+
+    if (!env.TURNSTILE_SITE_KEY?.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["TURNSTILE_SITE_KEY"],
+        message: "Bắt buộc có TURNSTILE_SITE_KEY ở production để hiển thị chống spam.",
+      });
+    }
+
+    if (
+      !env.TURNSTILE_SECRET_KEY?.trim() ||
+      env.TURNSTILE_SECRET_KEY.trim() === CLOUDFLARE_TEST_SECRET
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["TURNSTILE_SECRET_KEY"],
+        message:
+          "Bắt buộc có TURNSTILE_SECRET_KEY thật ở production (không dùng key thử của Cloudflare).",
+      });
+    }
+  });
 
 export type AppEnv = z.infer<typeof EnvSchema>;
 

@@ -1,15 +1,19 @@
-import { getEnv } from "../env.js";
-
-const CLOUDFLARE_TEST_SECRET = "1x0000000000000000000000000000000AA";
+import { CLOUDFLARE_TEST_SECRET, getEnv } from "../env.js";
 
 export async function verifyTurnstileToken(
   token: string,
   remoteIp?: string,
 ): Promise<boolean> {
   const env = getEnv();
+  const secret = env.TURNSTILE_SECRET_KEY?.trim();
 
-  // Môi trường dev/test chưa cấu hình Turnstile hoặc dùng test secret của Cloudflare
-  if (!env.TURNSTILE_SECRET_KEY || env.TURNSTILE_SECRET_KEY === CLOUDFLARE_TEST_SECRET) {
+  // Ở production tuyệt đối không bỏ qua kiểm tra chống spam
+  if (env.NODE_ENV === "production") {
+    if (!secret || secret === CLOUDFLARE_TEST_SECRET || !token) {
+      return false;
+    }
+  } else if (!secret || secret === CLOUDFLARE_TEST_SECRET) {
+    // Chỉ cho phép bỏ qua ở môi trường development / test
     return true;
   }
 
@@ -19,7 +23,7 @@ export async function verifyTurnstileToken(
 
   try {
     const body = new URLSearchParams({
-      secret: env.TURNSTILE_SECRET_KEY,
+      secret,
       response: token,
     });
     if (remoteIp) {

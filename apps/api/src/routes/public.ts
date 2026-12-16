@@ -873,7 +873,9 @@ publicRouter.post(
 
       res.json({
         sent: true,
-        ...(emailResult.provider === "console" ? { previewConfirmUrl: confirmUrl } : {}),
+        ...(getEnv().NODE_ENV !== "production" && emailResult.provider === "console"
+          ? { previewConfirmUrl: confirmUrl }
+          : {}),
       });
     } catch (err) {
       next(err);

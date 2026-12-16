@@ -35,6 +35,10 @@ export async function sendEmail(
     }
   }
 
+  if (env.NODE_ENV === "production") {
+    return { delivered: false, provider: env.EMAIL_PROVIDER };
+  }
+
   if (env.NODE_ENV !== "test") {
     console.info(
       `[email:${env.EMAIL_PROVIDER}] to=${payload.to} subject="${payload.subject}"`,
