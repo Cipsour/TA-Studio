@@ -31,16 +31,16 @@ pnpm db:seed
 
 | Biến | Bắt buộc? | Giá trị gợi ý |
 |---|---|---|
-| `DATABASE_URL` | Bắt buộc | Connection string từ Neon (Bước 1) |
-| `PUBLIC_BASE_URL` | Bắt buộc | `https://<ten-project>.vercel.app` (hoặc `https://studio.tuananhtinhoc.info.vn`) |
-| `SESSION_SECRET` | Bắt buộc | Chuỗi ngẫu nhiên ≥ 32 ký tự |
+| `DATABASE_URL` | **Bắt buộc** | Connection string từ Neon (Bước 1) |
+| `PUBLIC_BASE_URL` | **Bắt buộc** | `https://<ten-project>.vercel.app` (hoặc `https://studio.tuananhtinhoc.info.vn`) |
+| `SESSION_SECRET` | **Bắt buộc** | Chuỗi ngẫu nhiên ≥ 32 ký tự |
+| `RESEND_API_KEY` | **Bắt buộc ở production** | Key từ resend.com (thiếu key thì app từ chối chạy ở production để tránh lộ link xác nhận) |
+| `TURNSTILE_SITE_KEY` | **Bắt buộc ở production** | Site key từ Cloudflare Turnstile |
+| `TURNSTILE_SECRET_KEY` | **Bắt buộc ở production** | Secret key thật từ Cloudflare Turnstile (không dùng key thử) |
 | `CRON_SECRET` | Nên có | Chuỗi ngẫu nhiên ≥ 24 ký tự |
 | `ANTHROPIC_API_KEY` | Tuỳ chọn* | Key từ console.anthropic.com (*nếu để trống, chat tự chạy bộ 6 câu hỏi cố định, không lỗi*) |
-| `RESEND_API_KEY` | Tuỳ chọn* | Key từ resend.com (*nếu để trống, chế độ thử hiện sẵn link xác nhận*) |
 | `EMAIL_FROM` | Khi dùng Resend | `TA Studio <studio@tuananhtinhoc.info.vn>` |
 | `ADMIN_NOTIFY_EMAIL` | Nên có | `nguyentuananh.career@gmail.com` |
-| `TURNSTILE_SITE_KEY` | Tuỳ chọn | Site key từ Cloudflare Turnstile |
-| `TURNSTILE_SECRET_KEY` | Tuỳ chọn | Secret key từ Cloudflare Turnstile |
 | `PUBLIC_ZALO_LINK` | Mặc định sẵn | `https://zalo.me/0901315275` |
 
 5. Bấm **Deploy** và chờ ~1–2 phút.
@@ -48,7 +48,7 @@ pnpm db:seed
 ## Bước 3 · Kiểm tra sau khi Deploy
 
 1. Mở `https://<ten-project>.vercel.app/api/v1/health` → phải trả `{"ok":true,"db":"connected",...}`.
-2. Mở trang chủ `/` trên điện thoại → bấm **Tôi là: Giáo viên** → chat thử hết 6 mục → gửi yêu cầu.
+2. Mở trang chủ `/` trên điện thoại → bấm **Kể ý tưởng cho mình · 5 phút** (hoặc chọn 1 thẻ trong mục **Việc mình hay được nhờ**) → chat thử hết 6 mục → gửi yêu cầu và kiểm tra email xác nhận trong Gmail.
 3. Mở `/admin/dang-nhap` → đăng nhập bằng `ADMIN_EMAIL` + `ADMIN_INITIAL_PASSWORD` đã seed ở Bước 1.
 
 ## Bước 4 · Gắn tên miền riêng `studio.tuananhtinhoc.info.vn` (khi muốn)
