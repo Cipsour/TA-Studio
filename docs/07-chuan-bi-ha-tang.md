@@ -35,7 +35,7 @@ Giá đã điền trong `.env.example`: **Claude Haiku 5.5** (`claude-haiku-5-5`
 
 ## B2 · Email gửi đi (Resend)
 
-Chọn Resend vì: có API, gói miễn phí đủ cho MVP (ở mức vài nghìn email/tháng; kiểm hạn mức thực tế trên trang giá Resend), và tự kiểm SPF/DKIM giúp. Nếu thầy đã có SMTP riêng (Zoho, Google Workspace) thì dùng SMTP cũng được: đặt `EMAIL_PROVIDER=smtp`.
+Chọn Resend vì: có API, gói miễn phí đủ cho MVP (ở mức vài nghìn email/tháng; kiểm hạn mức thực tế trên trang giá Resend), và tự kiểm SPF/DKIM giúp. SMTP riêng (Zoho, Google Workspace) **chưa được cài trong code**: production đặt `EMAIL_PROVIDER=smtp` sẽ báo lỗi khi khởi động. Muốn dùng SMTP thì cần thêm 1 task.
 
 1. Đăng ký **resend.com**, chọn **Domains → Add domain**, nhập `tuananhtinhoc.info.vn`, region gần nhất (Singapore hoặc Tokyo nếu có).
 2. Resend hiện 3–4 bản ghi DNS, thường gồm: TXT `resend._domainkey` (DKIM), MX và TXT SPF trên subdomain `send`. Thêm **đúng các bản ghi đó** ở nơi quản lý DNS của domain.

@@ -110,6 +110,13 @@ describe("B1 production security guards (Resend, Turnstile, SESSION_SECRET)", ()
     expect(() => getEnv()).toThrow(/EMAIL_PROVIDER/);
   });
 
+  it("báo lỗi khởi động ở production nếu chọn EMAIL_PROVIDER=smtp (chưa cài, sẽ rơi về console và lộ link xác nhận)", () => {
+    setValidProdEnv();
+    process.env.EMAIL_PROVIDER = "smtp";
+    resetEnvCache();
+    expect(() => getEnv()).toThrow(/EMAIL_PROVIDER=smtp/);
+  });
+
   it("verifyTurnstileToken không cho qua ở production nếu token rỗng", async () => {
     setValidProdEnv();
     expect(await verifyTurnstileToken("")).toBe(false);
@@ -139,14 +146,15 @@ describe("B1 production security guards (Resend, Turnstile, SESSION_SECRET)", ()
     process.env.EMAIL_PROVIDER = "smtp";
     delete process.env.RESEND_API_KEY;
     resetEnvCache();
-    const res = await sendEmail({
-      to: "user@example.com",
-      subject: "Test",
-      html: "<p>Test</p>",
-      text: "Test",
-    });
-    expect(res.delivered).toBe(false);
-    expect(res.provider).not.toBe("console");
+    // Cấu hình này giờ bị chặn ngay ở getEnv(), nên sendEmail không bao giờ chạy tới nhánh console.
+    await expect(
+      sendEmail({
+        to: "user@example.com",
+        subject: "Test",
+        html: "<p>Test</p>",
+        text: "Test",
+      }),
+    ).rejects.toThrow(/EMAIL_PROVIDER=smtp/);
   });
 });
 

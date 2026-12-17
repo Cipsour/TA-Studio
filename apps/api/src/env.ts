@@ -52,6 +52,14 @@ const EnvSchema = z
       });
     }
 
+    if (env.EMAIL_PROVIDER === "smtp") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["EMAIL_PROVIDER"],
+        message: "EMAIL_PROVIDER=smtp chưa được cài đặt, production dùng EMAIL_PROVIDER=resend.",
+      });
+    }
+
     if (env.EMAIL_PROVIDER === "console") {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

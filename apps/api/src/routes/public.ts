@@ -639,8 +639,10 @@ publicRouter.post(
         projectToken,
         trackUrl,
         emailDelivered: emailResult.delivered,
-        // Ở chế độ chưa cấu hình Resend, trả link xác nhận để thầy/khách test ngay trên preview
-        ...(emailResult.provider === "console" ? { previewConfirmUrl: confirmUrl } : {}),
+        // Chỉ dev/test: chưa cấu hình Resend thì trả link xác nhận để thử ngay. Production không bao giờ trả.
+        ...(env.NODE_ENV !== "production" && emailResult.provider === "console"
+          ? { previewConfirmUrl: confirmUrl }
+          : {}),
       });
     } catch (err) {
       next(err);
