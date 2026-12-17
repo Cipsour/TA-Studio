@@ -27,6 +27,7 @@ pnpm db:seed
    - Output Directory: `apps/web/dist`
    - API Serverless: `api/index.ts` (tự nhận mọi route `/api/v1/*`)
    - Cron Job J1: `/api/v1/cron/expire-drafts` (tự chạy hằng ngày 08:00 giờ VN)
+   - Cron Job J2–J5 (đợt 2): `/api/v1/cron/daily-jobs` (08:30 giờ VN): đóng vòng góp ý quá hạn, nhắc thanh toán, tạm dừng dự án im lặng 14 ngày, tắt demo chờ tiền quá 30 ngày
 4. Trong mục **Environment Variables**, thêm các biến sau:
 
 | Biến | Bắt buộc? | Giá trị gợi ý |
@@ -37,11 +38,18 @@ pnpm db:seed
 | `RESEND_API_KEY` | **Bắt buộc ở production** | Key từ resend.com (thiếu key thì app từ chối chạy ở production để tránh lộ link xác nhận) |
 | `TURNSTILE_SITE_KEY` | **Bắt buộc ở production** | Site key từ Cloudflare Turnstile |
 | `TURNSTILE_SECRET_KEY` | **Bắt buộc ở production** | Secret key thật từ Cloudflare Turnstile (không dùng key thử) |
-| `CRON_SECRET` | Nên có | Chuỗi ngẫu nhiên ≥ 24 ký tự |
+| `CRON_SECRET` | **Bắt buộc từ đợt 2** | Chuỗi ngẫu nhiên ≥ 24 ký tự. Vercel tự gửi kèm khi gọi cron; thiếu thì `/cron/daily-jobs` từ chối chạy ở production |
 | `ANTHROPIC_API_KEY` | Tuỳ chọn* | Key từ console.anthropic.com (*nếu để trống, chat tự chạy bộ 6 câu hỏi cố định, không lỗi*) |
 | `EMAIL_FROM` | Khi dùng Resend | `TA Studio <studio@tuananhtinhoc.info.vn>` |
 | `ADMIN_NOTIFY_EMAIL` | Nên có | `nguyentuananh.career@gmail.com` |
 | `PUBLIC_ZALO_LINK` | Mặc định sẵn | `https://zalo.me/0901315275` |
+| `VIETQR_BANK_BIN` | Đợt 2 | Mã 6 số NAPAS của ngân hàng nhận tiền, vd `970436` (Vietcombank) |
+| `VIETQR_ACCOUNT_NO` | Đợt 2 | Số tài khoản nhận tiền của thầy (chỉ để tạo mã QR, không lưu DB) |
+| `VIETQR_ACCOUNT_NAME` | Đợt 2 | Tên chủ tài khoản, viết hoa không dấu, vd `NGUYEN TUAN ANH` |
+
+> **Lưu ý `SESSION_SECRET`:** từ đợt 2, link theo dõi trong email được mã hoá bằng khoá suy từ `SESSION_SECRET`. Đổi giá trị này thì email kế tiếp sẽ cấp link mới cho khách (link cũ hết hiệu lực) và mọi phiên admin phải đăng nhập lại.
+
+> **Đổi schema đợt 2:** sau khi gộp nhánh `claude/dot-2`, chạy lại `pnpm db:push` với `DATABASE_URL` của Neon (thêm cột, không xoá dữ liệu).
 
 5. Bấm **Deploy** và chờ ~1–2 phút.
 
