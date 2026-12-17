@@ -130,12 +130,13 @@ describe.skipIf(!DB_URL)("Đợt 2: báo giá → SPEC → demo → góp ý → 
     const hidden = await request(app).get(`/api/v1/projects/${projectToken}`);
     expect(hidden.body.flow.demos).toHaveLength(0);
 
-    const pubRes = await request(app)
-      .post(`/api/v1/admin/demos/${demo.body.demo.id}/publish`)
-      .set(H)
-      .set("Cookie", adminCookie);
-    expect(pubRes.status).toBe(200);
+    const publish = () =>
+      request(app).post(`/api/v1/admin/demos/${demo.body.demo.id}/publish`).set(H).set("Cookie", adminCookie);
+    const [p1, p2] = await Promise.all([publish(), publish()]);
+    expect([p1.status, p2.status].sort()).toEqual([200, 409]);
+    const pubRes = p1.status === 200 ? p1 : p2;
     expect(pubRes.body.roundNumber).toBe(1);
+    expect(await prisma.feedbackRound.count({ where: { requestId } })).toBe(1);
     const shown = await request(app).get(`/api/v1/projects/${projectToken}`);
     expect(shown.body.flow.demos).toHaveLength(1);
     expect(shown.body.flow.actions.canSubmitFeedback).toBe(true);

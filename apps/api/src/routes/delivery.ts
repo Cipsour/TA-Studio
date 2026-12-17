@@ -697,6 +697,12 @@ deliveryAdminRouter.post(
     let roundNumber = 1;
 
     await prisma.$transaction(async (tx) => {
+      // Chiếm quyền công bố trước: bấm 2 lần thì lần sau dừng ở đây, không tạo trùng vòng.
+      const claimed = await tx.demo.updateMany({
+        where: { id: demo.id, publishedAt: null },
+        data: { reviewedByAdminAt: now, publishedAt: now },
+      });
+      if (claimed.count === 0) fail(409, "ALREADY_PUBLISHED", "Bản chạy thử này đã công bố.");
       const last = await tx.feedbackRound.findFirst({ where: { requestId: request.id }, orderBy: { number: "desc" } });
       roundNumber = (last?.number ?? 0) + 1;
       await moveStatus(tx, {
@@ -708,7 +714,6 @@ deliveryAdminRouter.post(
         note: `Công bố bản chạy thử, mở vòng góp ý ${roundNumber}.`,
         data: { lastCustomerActivityAt: now },
       });
-      await tx.demo.update({ where: { id: demo.id }, data: { reviewedByAdminAt: now, publishedAt: now } });
       await tx.feedbackRound.updateMany({ where: { requestId: request.id, status: "OPEN" }, data: { status: "DONE" } });
       // Quay lại DEMO từ ACCEPTED_UNPAID (thầy phát hiện lỗi trước khi nhận tiền): huỷ yêu cầu thanh toán cũ.
       await tx.payment.updateMany({ where: { requestId: request.id, status: { in: ["PENDING", "REMINDED"] } }, data: { status: "CANCELLED" } });
