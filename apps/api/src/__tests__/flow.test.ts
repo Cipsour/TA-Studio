@@ -228,6 +228,16 @@ describe.skipIf(!DB_URL)("Đợt 2: báo giá → SPEC → demo → góp ý → 
       .expect(409);
   });
 
+  it("admin mở trang flow của yêu cầu cũ (chưa có token mã hoá) không làm hỏng link của khách", async () => {
+    const before = await prisma.projectRequest.update({ where: { id: requestId }, data: { trackTokenEnc: null } });
+    const res = await request(app).get(`/api/v1/admin/requests/${requestId}/flow`).set("Cookie", adminCookie);
+    expect(res.status).toBe(200);
+    expect(res.body.trackUrl).toBeNull();
+    const after = await prisma.projectRequest.findUniqueOrThrow({ where: { id: requestId } });
+    expect(after.trackTokenHash).toBe(before.trackTokenHash);
+    await request(app).get(`/api/v1/projects/${projectToken}`).expect(200);
+  });
+
   it("route admin đợt 2 cần đăng nhập", async () => {
     await request(app).get(`/api/v1/admin/requests/${requestId}/flow`).expect(401);
   });

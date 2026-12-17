@@ -67,7 +67,8 @@ export interface ProjectFlow {
 }
 
 export interface AdminProjectFlow extends ProjectFlow {
-  trackUrl: string;
+  /** null: yêu cầu cũ chưa lưu token mã hoá; link mới được cấp khi gửi email kế tiếp. */
+  trackUrl: string | null;
   payments: Array<{ id: string; amount: number; status: string; createdAt: string; paidAt: string | null }>;
 }
 

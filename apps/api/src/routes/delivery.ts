@@ -597,7 +597,9 @@ deliveryAdminRouter.get(
     const request = await findRequestById(String(req.params.id ?? ""));
     const flow = await buildFlowView(request.id, "admin");
     const payments = await prisma.payment.findMany({ where: { requestId: request.id }, orderBy: { createdAt: "desc" } });
-    res.json({ ...flow, payments, trackUrl: await trackUrlFor(request) });
+    // Chỉ đọc: không cấp token mới ở đây, nếu không thầy mở trang là link của khách mất hiệu lực.
+    const token = request.trackTokenEnc ? decryptTrackToken(request.trackTokenEnc, getEnv().SESSION_SECRET) : null;
+    res.json({ ...flow, payments, trackUrl: token ? `${baseUrl()}/du-an/${token}` : null });
   }),
 );
 

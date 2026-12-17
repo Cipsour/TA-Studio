@@ -492,6 +492,7 @@ export function AdminDashboardPage() {
                   </div>
                 )}
 
+                {["CONFIRMED", "NEED_INFO", "QUOTED"].includes(selected.status) && (<>
                 {/* Công thức ước giá & chốt báo giá */}
                 <div
                   className="rounded-xl p-4 space-y-3 text-sm"
@@ -705,6 +706,7 @@ export function AdminDashboardPage() {
                     </button>
                   </div>
                 </div>
+                </>)}
 
                 <AdminFlowPanel
                   requestId={selected.id}

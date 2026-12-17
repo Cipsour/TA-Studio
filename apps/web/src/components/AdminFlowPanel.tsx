@@ -30,7 +30,7 @@ export function AdminFlowPanel({ requestId, status, latestQuoteId, onStatusChang
   const canAddDemo = ["IN_PROGRESS", "DEMO", "ACCEPTED_UNPAID"].includes(status);
 
   async function copyTrackUrl() {
-    if (!flow) return;
+    if (!flow?.trackUrl) return;
     await navigator.clipboard.writeText(flow.trackUrl).catch(() => undefined);
     a.setMessage({ kind: "ok", text: "Đã chép link theo dõi của khách." });
   }
@@ -59,10 +59,16 @@ export function AdminFlowPanel({ requestId, status, latestQuoteId, onStatusChang
         <>
           <div className={BOX} style={BOX_STYLE}>
             <div className="font-bold">Link theo dõi của khách</div>
-            <div className="break-all text-sm">{flow.trackUrl}</div>
-            <button type="button" onClick={() => void copyTrackUrl()} className="ta-btn-outline px-4 cursor-pointer">
-              Chép link để gửi Zalo
-            </button>
+            {flow.trackUrl ? (
+              <>
+                <div className="break-all text-sm">{flow.trackUrl}</div>
+                <button type="button" onClick={() => void copyTrackUrl()} className="ta-btn-outline px-4 cursor-pointer">
+                  Chép link để gửi Zalo
+                </button>
+              </>
+            ) : (
+              <p className="m-0">Yêu cầu tạo trước đợt 2: link mới sẽ được cấp và gửi kèm email kế tiếp (link cũ hết hiệu lực).</p>
+            )}
           </div>
 
           {status === "QUOTED" && latestQuoteId && (
