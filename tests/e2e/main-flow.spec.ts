@@ -3,6 +3,12 @@ import { expect, test, type Page } from "@playwright/test";
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@tastudio.test";
 const ADMIN_PASSWORD = process.env.ADMIN_INITIAL_PASSWORD || "TestAdmin2026!";
 
+/** E2E_SHOTS=<thư mục> thì chụp các màn hình chính để xem bằng mắt. */
+async function shot(page: Page, name: string) {
+  const dir = process.env.E2E_SHOTS;
+  if (dir) await page.screenshot({ path: `${dir}/${name}.png`, fullPage: true });
+}
+
 async function expectNoHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(() => {
     return document.documentElement.scrollWidth - window.innerWidth;
@@ -140,6 +146,7 @@ test.describe("T22 · Luồng chính TA Studio ở màn hình điện thoại 36
     await page.getByLabel("Tôi đã mở và kiểm tra bản này").check();
     await publishBtn.click();
     await expect(page.getByText(/Đã công bố bản chạy thử/)).toBeVisible();
+    await shot(page, "admin-dot-2");
     await expectNoHorizontalOverflow(page);
 
     // 11. Khách mở demo, gửi 2 mục góp ý
@@ -148,6 +155,7 @@ test.describe("T22 · Luồng chính TA Studio ở màn hình điện thoại 36
     await expect(page.getByText("Đã dùng 0/2 vòng góp ý")).toBeVisible();
     await page.getByLabel("Những chỗ bạn muốn chỉnh").fill("- Chữ câu hỏi to hơn\n- Nút Bắt đầu bị lệch");
     await expect(page.getByText("2/10 mục")).toBeVisible();
+    await shot(page, "khach-gop-y");
     await page.getByRole("button", { name: "Gửi góp ý vòng này" }).click();
     await expect(page.getByText(/Đã gửi góp ý/)).toBeVisible();
     await expectNoHorizontalOverflow(page);
@@ -157,12 +165,15 @@ test.describe("T22 · Luồng chính TA Studio ở màn hình điện thoại 36
     const kindSelects = page.locator("select").filter({ has: page.locator('option[value="BUG"]') });
     await expect(kindSelects).toHaveCount(2);
     for (let i = 0; i < 2; i++) {
+      await expect(kindSelects.nth(i)).toBeEnabled();
       await kindSelects.nth(i).selectOption("BUG");
-      await expect(page.getByText("Đã lưu loại góp ý.")).toBeVisible();
+      await expect(kindSelects.nth(i)).toBeEnabled();
+      await expect(kindSelects.nth(i)).toHaveValue("BUG");
     }
 
     // 13. Khách nghiệm thu, thấy mã VietQR có số tiền
     await page.goto(trackHref!);
+    await expect(page.getByText("(Lỗi, sửa miễn phí)")).toHaveCount(2);
     await expect(page.getByText("Đã dùng 0/2 vòng góp ý")).toHaveCount(0);
     page.once("dialog", (d) => void d.accept());
     await page.getByRole("button", { name: "Nghiệm thu" }).click();
@@ -175,6 +186,7 @@ test.describe("T22 · Luồng chính TA Studio ở màn hình điện thoại 36
     expect(amount).toBeGreaterThan(0);
     await expect(qr).toHaveAttribute("src", new RegExp(`amount=${amount}&`));
     await expect(page.getByRole("link", { name: /Mở app chính thức/ })).toHaveCount(0);
+    await shot(page, "khach-thanh-toan");
     await expectNoHorizontalOverflow(page);
 
     // 14. Thầy xác nhận đã nhận tiền, nhập link chính thức
@@ -187,6 +199,7 @@ test.describe("T22 · Luồng chính TA Studio ở màn hình điện thoại 36
     await page.goto(trackHref!);
     await expect(page.getByText("Đã bàn giao", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: /Mở app chính thức/ })).toHaveAttribute("href", "https://quiz-chinh-thuc.vercel.app");
+    await shot(page, "khach-ban-giao");
     await expectNoHorizontalOverflow(page);
   });
 

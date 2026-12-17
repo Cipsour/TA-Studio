@@ -22,8 +22,8 @@ function formatDateTime(iso: string): string {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-4 py-2 border-b last:border-b-0" style={{ borderColor: "var(--ta-border)" }}>
-      <span style={MUTED}>{label}</span>
-      <strong className="text-right break-all">{value}</strong>
+      <span className="min-w-0" style={MUTED}>{label}</span>
+      <strong className="text-right whitespace-nowrap shrink-0">{value}</strong>
     </div>
   );
 }

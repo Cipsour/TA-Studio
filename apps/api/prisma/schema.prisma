@@ -294,6 +294,7 @@ model FeedbackItem {
   id        String        @id @default(cuid())
   roundId   String
   content   String        @db.VarChar(1000)
+  position  Int           @default(0) // thứ tự khách nhập (createMany ghi cùng createdAt)
   aiKind    FeedbackKind? // AI đề xuất
   finalKind FeedbackKind? // thầy duyệt
   createdAt DateTime      @default(now())

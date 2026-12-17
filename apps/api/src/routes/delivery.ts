@@ -209,7 +209,7 @@ async function loadRounds(tx: Tx | typeof prisma, requestId: string) {
   return tx.feedbackRound.findMany({
     where: { requestId },
     orderBy: { number: "asc" },
-    include: { items: { orderBy: { createdAt: "asc" } } },
+    include: { items: { orderBy: [{ position: "asc" }, { id: "asc" }] } },
   });
 }
 
@@ -455,7 +455,9 @@ deliveryPublicRouter.post(
         data: { status: "SUBMITTED", submittedAt: now },
       });
       if (closed.count === 0) fail(409, "NO_OPEN_ROUND", "Vòng góp ý này đã gửi.");
-      await tx.feedbackItem.createMany({ data: items.map((content) => ({ roundId: round.id, content })) });
+      await tx.feedbackItem.createMany({
+        data: items.map((content, position) => ({ roundId: round.id, content, position })),
+      });
       await tx.projectRequest.update({ where: { id: request.id }, data: { lastCustomerActivityAt: now } });
       await tx.projectEvent.create({
         data: {
@@ -474,7 +476,7 @@ deliveryPublicRouter.post(
       specMarkdown: spec?.markdown ?? "",
       items,
     });
-    const saved = await prisma.feedbackItem.findMany({ where: { roundId: round.id }, orderBy: { createdAt: "asc" } });
+    const saved = await prisma.feedbackItem.findMany({ where: { roundId: round.id }, orderBy: { position: "asc" } });
     await Promise.all(
       saved.map((item, i) => {
         const kind = kinds[i] ?? null;

@@ -74,3 +74,26 @@ Quỹ thời gian: 8 giờ/tuần. Từ 10/12/2026 đến 10/01/2027 có khoản
 | U14 | Template email còn lại: báo giá, nhắc thanh toán, tạm dừng, từ chối, bàn giao | 2 | Xem đẹp trên Gmail điện thoại |
 | U15 | Case study LMS có số liệu thật + ảnh; trang chính sách | 2 | Không còn dấu `[...]` nào trên trang |
 | U16 | Playwright luồng đầy đủ + deploy đợt 2 + chạy với 1 khách thật | 2 | 1 dự án thật đi hết 7 bước |
+
+## Tình trạng đợt 2 (cập nhật 17/12/2026, nhánh `claude/dot-2`)
+
+| Task | Tình trạng | Tiêu chí "Xong khi" |
+|---|---|---|
+| U01 | Một phần | Báo giá mới tạo bản ghi mới, không mất bản cũ. Chưa có màn xem lịch sử báo giá |
+| U02 | Chưa làm | Cần thêm thư viện tạo PDF + phông tiếng Việt: chờ thầy đồng ý dependency |
+| U03 | ✅ | Đồng ý 2 lần (song song) chỉ ghi 1 lần: test `flow.test.ts` |
+| U04 | ✅ | SPEC v1 khoá khi đồng ý; không có route sửa SPEC |
+| U05 | Gần xong | Trang theo dõi đủ hành động đợt 2. Mới chụp kiểm tra 4 màn (góp ý, chờ tiền, bàn giao, admin), chưa đủ mọi trạng thái |
+| U06 | ✅ | Demo chưa công bố khách không thấy: test API + E2E; nút Công bố phải tick "đã kiểm tra" |
+| U07 | ✅ | Mục thứ 11 bị chặn (zod + API); quá hạn không gửi được (C13 trả 409, J2 đóng vòng) |
+| U08 | Code xong, chưa đo | Cần `ANTHROPIC_API_KEY` để chạy 10 góp ý mẫu, đích đúng ≥ 8 |
+| U09 | ✅ | Vòng chỉ có lỗi không tăng bộ đếm: test API + E2E |
+| U10 | Chưa làm | Cần thư viện nén zip: chờ thầy đồng ý dependency |
+| U11 | Code xong, chờ thầy | Link VietQR có số tiền + nội dung (test). Cần thầy quét bằng app ngân hàng thật với `VIETQR_*` thật |
+| U12 | ✅ | Chưa xác nhận tiền thì `flow.delivery` = null: test API + E2E |
+| U13 | ✅ | Đồng hồ giả: mỗi job chạy lại không đổi thêm, J3 chạy song song không nhắc trùng |
+| U14 | Code xong, chờ thầy | Cần Resend thật để xem trên Gmail điện thoại |
+| U15 | Chờ số liệu | Cần số liệu + ảnh LMS |
+| U16 | Một phần | E2E luồng đầy đủ 15 bước ở 360 px xanh. Còn: deploy đợt 2 + 1 khách thật |
+
+Chạy test tích hợp và E2E cần PostgreSQL: đặt `TEST_DATABASE_URL` (database riêng cho test) rồi `pnpm -r test`; E2E dùng `DATABASE_URL` của database test và `pnpm test:e2e`.
