@@ -27,6 +27,7 @@ import {
 import { prisma } from "../db.js";
 import { getEnv, isDatabaseConfigured } from "../env.js";
 import { classifyFeedbackItems } from "../lib/ai.js";
+import { runDailyJobs } from "../lib/jobs.js";
 import {
   decryptTrackToken,
   encryptTrackToken,
@@ -802,5 +803,20 @@ deliveryAdminRouter.post(
       guideUrl: body.guideUrl ?? null,
     });
     res.json({ status: "DELIVERED", emailDelivered: result.delivered });
+  }),
+);
+
+// ─── Job định kỳ J2–J5 (U13) ─────────────────────────────────────────
+// Vercel Hobby chỉ cho cron chạy 1 lần/ngày, nên gom J2–J5 vào 1 route. J2 vẫn đúng vì C13 tự chặn khi quá hạn.
+deliveryPublicRouter.get(
+  "/cron/daily-jobs",
+  handle(async (req, res) => {
+    const env = getEnv();
+    if (!env.CRON_SECRET) {
+      if (env.NODE_ENV === "production") fail(503, "CRON_NOT_CONFIGURED", "Chưa cấu hình CRON_SECRET.");
+    } else if (req.headers.authorization !== `Bearer ${env.CRON_SECRET}`) {
+      fail(401, "UNAUTHORIZED", "Cron secret không hợp lệ.");
+    }
+    res.json({ ok: true, ...(await runDailyJobs(new Date())) });
   }),
 );

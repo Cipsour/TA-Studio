@@ -22,6 +22,10 @@
     {
       "path": "/api/v1/cron/expire-drafts",
       "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/v1/cron/daily-jobs",
+      "schedule": "30 1 * * *"
     }
   ]
 }
