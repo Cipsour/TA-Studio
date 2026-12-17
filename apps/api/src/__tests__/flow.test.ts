@@ -192,6 +192,19 @@ describe.skipIf(!DB_URL)("Đợt 2: báo giá → SPEC → demo → góp ý → 
       .send({ url: "https://demo-so-no-final.vercel.app" });
     await request(app).post(`/api/v1/admin/demos/${demo.body.demo.id}/publish`).set(H).set("Cookie", adminCookie).expect(200);
 
+    // Vòng phát sinh còn mục thầy chưa phân loại → chưa cho nghiệm thu, tránh tính dư tiền.
+    const round4Item = await prisma.feedbackItem.findFirstOrThrow({ where: { round: { requestId, number: 4 } } });
+    await prisma.feedbackItem.update({ where: { id: round4Item.id }, data: { finalKind: null, aiKind: null } });
+    const blocked = await request(app).post(pub("/accept"));
+    expect(blocked.status).toBe(409);
+    expect(blocked.body.error.code).toBe("FEEDBACK_UNDER_REVIEW");
+    await request(app)
+      .put(`/api/v1/admin/feedback-items/${round4Item.id}`)
+      .set(H)
+      .set("Cookie", adminCookie)
+      .send({ finalKind: "IN_SCOPE" })
+      .expect(200);
+
     const accept = await request(app).post(pub("/accept"));
     expect(accept.status).toBe(200);
     // 1.100.000 + 1 vòng vượt × 220.000
@@ -237,6 +250,13 @@ describe.skipIf(!DB_URL)("Đợt 2: báo giá → SPEC → demo → góp ý → 
     const after = await prisma.projectRequest.findUniqueOrThrow({ where: { id: requestId } });
     expect(after.trackTokenHash).toBe(before.trackTokenHash);
     await request(app).get(`/api/v1/projects/${projectToken}`).expect(200);
+    // Khách gọi route đợt 2 bằng link cũ → lưu bản mã hoá của chính token đó, không cấp link mới.
+    await request(app).post(pub("/resume"));
+    const backfilled = await prisma.projectRequest.findUniqueOrThrow({ where: { id: requestId } });
+    expect(backfilled.trackTokenHash).toBe(before.trackTokenHash);
+    const { decryptTrackToken } = await import("../lib/crypto.js");
+    const { getEnv } = await import("../env.js");
+    expect(decryptTrackToken(backfilled.trackTokenEnc ?? "", getEnv().SESSION_SECRET)).toBe(projectToken);
   });
 
   it("route admin đợt 2 cần đăng nhập", async () => {

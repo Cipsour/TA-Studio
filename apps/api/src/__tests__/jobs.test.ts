@@ -79,6 +79,19 @@ describe.skipIf(!DB_URL)("Job J2–J5 (đồng hồ giả, chạy lại không l
     expect(await count()).toBe(2);
   });
 
+  it("J4 không tạm dừng dự án đang làm (IN_PROGRESS) hoặc demo mới công bố", async () => {
+    const building = await makeRequest("IN_PROGRESS", t0);
+    const fresh = await makeRequest("DEMO", t0);
+    await prisma.demo.create({
+      data: { requestId: fresh.id, url: "https://demo.example.com", publishedAt: new Date(t0.getTime() + 10 * DAY) },
+    });
+    await jobs.pauseSilentProjects(new Date(t0.getTime() + 20 * DAY));
+    expect((await prisma.projectRequest.findUniqueOrThrow({ where: { id: building.id } })).status).toBe("IN_PROGRESS");
+    expect((await prisma.projectRequest.findUniqueOrThrow({ where: { id: fresh.id } })).status).toBe("DEMO");
+    await jobs.pauseSilentProjects(new Date(t0.getTime() + 25 * DAY));
+    expect((await prisma.projectRequest.findUniqueOrThrow({ where: { id: fresh.id } })).status).toBe("PAUSED");
+  });
+
   it("J4 tạm dừng sau 14 ngày im lặng, nhớ trạng thái cũ; J5 hết hạn sau 30 ngày tạm dừng", async () => {
     const r = await makeRequest("DEMO", t0);
     await jobs.pauseSilentProjects(new Date(t0.getTime() + 13 * DAY));

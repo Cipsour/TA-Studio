@@ -185,6 +185,12 @@ async function findByProjectToken(token: string) {
     include: { customer: true },
   });
   if (!request) fail(404, "PROJECT_NOT_FOUND", "Không tìm thấy dự án. Vui lòng kiểm tra lại đường dẫn.");
+  if (!request.trackTokenEnc) {
+    // Yêu cầu tạo trước đợt 2: lưu bản mã hoá của chính token khách đang dùng để email sau không phải cấp link mới.
+    const enc = encryptTrackToken(token, getEnv().SESSION_SECRET);
+    await prisma.projectRequest.updateMany({ where: { id: request.id, trackTokenEnc: null }, data: { trackTokenEnc: enc } });
+    return { ...request, trackTokenEnc: enc };
+  }
   return request;
 }
 
@@ -511,7 +517,14 @@ deliveryPublicRouter.post(
       await prisma.$transaction(async (tx) => {
         const quote = await acceptedQuoteOf(tx, request.id);
         if (!quote) fail(409, "NO_ACCEPTED_QUOTE", "Dự án chưa có báo giá đã đồng ý.");
-        const usage = usageFor(quote.includedRounds, await loadRounds(tx, request.id));
+        const rounds = await loadRounds(tx, request.id);
+        const usage = usageFor(quote.includedRounds, rounds);
+        const unreviewed = rounds.some(
+          (r) => usage.paidRoundNumbers.includes(r.number) && r.items.some((i) => i.finalKind === null),
+        );
+        if (unreviewed) {
+          fail(409, "FEEDBACK_UNDER_REVIEW", "Thầy đang xem góp ý vòng phát sinh của bạn. Vui lòng nghiệm thu sau khi thầy phân loại xong.");
+        }
         const payable = computeAcceptanceAmount({
           quotePrice: quote.price,
           extraRoundPrice: quote.extraRoundPrice,

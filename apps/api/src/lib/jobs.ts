@@ -75,12 +75,18 @@ export async function sendPaymentReminders(now: Date): Promise<number> {
   return sent;
 }
 
-const PAUSABLE: RequestStatus[] = ["QUOTE_ACCEPTED", "IN_PROGRESS", "DEMO"];
+// IN_PROGRESS không tạm dừng: lúc đó thầy đang làm, khách không có việc phải phản hồi (spec 01: sau khi đồng ý báo giá hoặc sau demo).
+const PAUSABLE: RequestStatus[] = ["QUOTE_ACCEPTED", "DEMO"];
 
 /** J4: khách im lặng > 14 ngày → PAUSED, nhớ trạng thái cũ để khách quay lại đúng chỗ. */
 export async function pauseSilentProjects(now: Date): Promise<number> {
   const stale = await prisma.projectRequest.findMany({
-    where: { status: { in: PAUSABLE }, lastCustomerActivityAt: { lt: daysAgo(now, SILENT_PAUSE_DAYS) } },
+    where: {
+      status: { in: PAUSABLE },
+      lastCustomerActivityAt: { lt: daysAgo(now, SILENT_PAUSE_DAYS) },
+      // Đếm 14 ngày từ lần cuối chờ khách: demo vừa công bố thì chưa tính là im lặng.
+      NOT: { demos: { some: { publishedAt: { gte: daysAgo(now, SILENT_PAUSE_DAYS) } } } },
+    },
     include: { customer: true },
   });
 
