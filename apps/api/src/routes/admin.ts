@@ -24,6 +24,7 @@ import {
   verifySessionCookie,
 } from "../lib/crypto.js";
 import { sendRejectEmail } from "../lib/email.js";
+import { deliveryAdminRouter } from "./delivery.js";
 
 export const adminRouter = Router();
 
@@ -645,6 +646,16 @@ adminRouter.post(
         return;
       }
 
+      if (request.status !== "CONFIRMED" && request.status !== "QUOTED") {
+        res.status(409).json({
+          error: {
+            code: "QUOTE_NOT_ALLOWED",
+            message: "Chỉ tạo báo giá khi yêu cầu đang chờ duyệt hoặc chờ khách trả lời báo giá.",
+          },
+        });
+        return;
+      }
+
       const includedRounds = includedRoundsForPackage(parsed.data.package);
       const extraRoundPrice = calculateExtraRoundPrice(parsed.data.price);
       const nextStatus =
@@ -698,3 +709,6 @@ adminRouter.post(
     }
   },
 );
+
+// Đợt 2 (A11, A13–A17 và GET /requests/:id/flow): xem routes/delivery.ts
+adminRouter.use(deliveryAdminRouter);

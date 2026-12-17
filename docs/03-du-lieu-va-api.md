@@ -50,6 +50,7 @@ Quy tắc:
 | C12 | POST | `/projects/:projectToken/quote/decline` | 2 | Từ chối báo giá, kèm lý do tuỳ chọn |
 | C13 | POST | `/projects/:projectToken/feedback` | 2 | Gửi vòng góp ý `{ items: string[] }` (1–10 mục, trước `dueAt`). AI phân loại |
 | C14 | POST | `/projects/:projectToken/accept` | 2 | Nghiệm thu: DEMO → ACCEPTED_UNPAID, tạo `Payment`, trả dữ liệu VietQR |
+| C15 | POST | `/projects/:projectToken/resume` | 2 | Khách tiếp tục sau khi tạm dừng: PAUSED → `pausedFromStatus` |
 
 ## API admin (18)
 
@@ -71,10 +72,20 @@ Quy tắc:
 | A14 | POST | `/admin/requests/:id/demos` | 2 | Thêm demo `{ url }`; chưa công bố |
 | A15 | POST | `/admin/demos/:id/publish` | 2 | Thầy đã xem demo → công bố cho khách, mở vòng góp ý mới → DEMO |
 | A16 | PUT | `/admin/feedback-items/:id` | 2 | Duyệt loại góp ý `{ finalKind }` |
-| A17 | POST | `/admin/payments/:id/confirm` | 2 | Xác nhận đã nhận tiền → DELIVERED, mở link chính thức |
+| A17 | POST | `/admin/payments/:id/confirm` | 2 | Xác nhận đã nhận tiền `{ deliveryUrl, sourceCodeUrl?, guideUrl? }` (https) → DELIVERED, mở link chính thức |
+| A19 | GET | `/admin/requests/:id/flow` | 2 | Dữ liệu đợt 2: SPEC, demo, vòng góp ý (kèm loại AI), số vòng đã dùng, thanh toán, link theo dõi để chép gửi Zalo |
 | A18 | GET | `/admin/ai-usage?month=` | 1 | Chi phí AI tháng, theo `purpose`, so với trần |
 
 Thêm 1 route không thuộc nhóm trên: `GET /api/v1/health` (dùng cho PM2/uptime).
+
+Ghi chú đợt 2 (code ở `apps/api/src/routes/delivery.ts`, quy tắc thuần ở `packages/shared/src/delivery.ts`):
+
+- C9 trả thêm `flow`: báo giá đã đồng ý, SPEC v1, demo đã công bố, vòng góp ý, số vòng đã dùng, thanh toán (kèm `qrImageUrl`), link bàn giao (chỉ khi DELIVERED), các nút được phép bấm.
+- Khách chỉ thấy loại góp ý thầy đã duyệt (`finalKind`); loại AI đề xuất chỉ admin thấy.
+- Vòng được tính khi có ≥ 1 mục IN_SCOPE (hoặc chưa phân loại). Vòng toàn lỗi hoặc toàn yêu cầu mới không tính.
+- Số tiền nghiệm thu = giá báo giá đã đồng ý + số vòng vượt × `extraRoundPrice`. Thầy đổi loại góp ý khi đang chờ tiền thì số tiền tự tính lại.
+- Email đợt 2 cần link theo dõi: `ProjectRequest.trackTokenEnc` lưu token mã hoá AES-256-GCM (khoá suy từ `SESSION_SECRET`). Yêu cầu cũ chưa có thì cấp token mới, link cũ hết hiệu lực. Đổi `SESSION_SECRET` cũng làm lần gửi email kế tiếp cấp link mới.
+- Bấm 2 lần (Đồng ý, Nghiệm thu) chỉ ghi 1 lần: đổi trạng thái bằng `updateMany` có điều kiện trạng thái cũ.
 
 ## Job định kỳ (5)
 

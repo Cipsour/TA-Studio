@@ -95,3 +95,37 @@ export function generateProjectCode(): string {
   const suffix = crypto.randomInt(100, 999);
   return `TAS-${yy}${mm}-${suffix}`;
 }
+
+function trackTokenKey(secret: string): Buffer {
+  return crypto.createHash("sha256").update(`ta-studio:track-token:${secret}`, "utf8").digest();
+}
+
+/** Mã hoá projectToken để gửi lại link theo dõi trong email sau này. Dạng: iv.tag.cipher (base64url). */
+export function encryptTrackToken(token: string, secret: string): string {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", trackTokenKey(secret), iv);
+  const enc = Buffer.concat([cipher.update(token, "utf8"), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return [iv, tag, enc].map((b) => b.toString("base64url")).join(".");
+}
+
+/** Trả null nếu dữ liệu hỏng hoặc SESSION_SECRET đã đổi. */
+export function decryptTrackToken(payload: string, secret: string): string | null {
+  try {
+    const [ivB64, tagB64, encB64] = payload.split(".");
+    if (!ivB64 || !tagB64 || !encB64) return null;
+    const decipher = crypto.createDecipheriv(
+      "aes-256-gcm",
+      trackTokenKey(secret),
+      Buffer.from(ivB64, "base64url"),
+    );
+    decipher.setAuthTag(Buffer.from(tagB64, "base64url"));
+    const dec = Buffer.concat([
+      decipher.update(Buffer.from(encB64, "base64url")),
+      decipher.final(),
+    ]);
+    return dec.toString("utf8");
+  } catch {
+    return null;
+  }
+}

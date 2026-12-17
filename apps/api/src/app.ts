@@ -13,6 +13,7 @@ import helmet from "helmet";
 import { InvalidTransitionError } from "@ta-studio/shared";
 import { getEnv } from "./env.js";
 import { adminRouter } from "./routes/admin.js";
+import { deliveryPublicRouter } from "./routes/delivery.js";
 import { publicRouter } from "./routes/public.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -45,6 +46,7 @@ export function createApp(): Express {
   app.use(express.json({ limit: "1mb" }));
 
   app.use("/api/v1", publicRouter);
+  app.use("/api/v1", deliveryPublicRouter);
   app.use("/api/v1/admin", adminRouter);
 
   app.use("/api", (_req: Request, res: Response) => {

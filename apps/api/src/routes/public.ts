@@ -23,6 +23,7 @@ import {
   getMonthlyAiSpendUsd,
 } from "../lib/ai.js";
 import {
+  encryptTrackToken,
   generateProjectCode,
   generateSecretToken,
   hashIp,
@@ -33,6 +34,7 @@ import {
   sendConfirmationEmail,
 } from "../lib/email.js";
 import { verifyTurnstileToken } from "../lib/turnstile.js";
+import { buildFlowView } from "./delivery.js";
 
 export const publicRouter = Router();
 
@@ -565,6 +567,7 @@ publicRouter.post(
         data: {
           code,
           trackTokenHash: sha256Hex(projectToken),
+          trackTokenEnc: encryptTrackToken(projectToken, env.SESSION_SECRET),
           status: nextStatus,
           group,
           customerId: customer.id,
@@ -933,6 +936,7 @@ publicRouter.get(
           request.status === "NEED_INFO" ? latestAskEvent?.note ?? null : null,
         latestQuote: request.quotes[0] ?? null,
         latestDemo: request.demos[0] ?? null,
+        flow: await buildFlowView(request.id, "customer"),
         events: request.events.map((e) => ({
           id: e.id,
           toStatus: e.toStatus,

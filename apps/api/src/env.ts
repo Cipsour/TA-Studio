@@ -31,6 +31,17 @@ const EnvSchema = z
     TURNSTILE_SECRET_KEY: z.string().optional(),
 
     CRON_SECRET: z.string().optional(),
+
+    // Tài khoản nhận tiền của thầy để tạo mã VietQR (U11). Không phải dữ liệu khách, không lưu DB.
+    VIETQR_BANK_BIN: z
+      .string()
+      .regex(/^\d{6}$/, "VIETQR_BANK_BIN là mã 6 số của ngân hàng (NAPAS), vd 970436.")
+      .optional(),
+    VIETQR_ACCOUNT_NO: z
+      .string()
+      .regex(/^[0-9A-Za-z]{4,20}$/, "VIETQR_ACCOUNT_NO chỉ gồm chữ/số, 4–20 ký tự.")
+      .optional(),
+    VIETQR_ACCOUNT_NAME: z.string().max(60).optional(),
     PUBLIC_ZALO_LINK: z.string().default("https://zalo.me/0901315275"),
   })
   .superRefine((env, ctx) => {

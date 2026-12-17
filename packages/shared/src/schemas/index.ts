@@ -187,3 +187,61 @@ export const STATUS_LABELS: Record<RequestStatus, string> = {
   REJECTED: "Đã từ chối",
   EXPIRED: "Hết hạn",
 };
+
+// ─── Đợt 2 ───────────────────────────────────────────────────────────
+
+export const FeedbackKindSchema = z.enum(["BUG", "IN_SCOPE", "OUT_OF_SCOPE"]);
+export type FeedbackKind = z.infer<typeof FeedbackKindSchema>;
+
+export const FEEDBACK_KIND_LABELS: Record<FeedbackKind, string> = {
+  BUG: "Lỗi so với SPEC (miễn phí)",
+  IN_SCOPE: "Chỉnh trong phạm vi (tính vòng)",
+  OUT_OF_SCOPE: "Yêu cầu mới (báo giá riêng)",
+};
+
+const httpsUrl = (label: string) =>
+  z
+    .string()
+    .trim()
+    .url(`${label} chưa đúng dạng đường dẫn.`)
+    .max(500)
+    .refine((u) => /^https:\/\//i.test(u), `${label} phải bắt đầu bằng https://`);
+
+export const QuoteDeclineInputSchema = z.object({
+  reason: z.string().trim().max(1000, "Lý do tối đa 1.000 ký tự.").optional(),
+});
+
+export const FeedbackSubmitInputSchema = z.object({
+  items: z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1, "Mục góp ý không được để trống.")
+        .max(1000, "Mỗi mục góp ý tối đa 1.000 ký tự."),
+    )
+    .min(1, "Cần ít nhất 1 mục góp ý.")
+    .max(10, "Mỗi vòng tối đa 10 mục góp ý."),
+});
+
+export const AdminAddDemoInputSchema = z.object({
+  url: httpsUrl("Link bản chạy thử"),
+  label: z.string().trim().min(1).max(80).optional(),
+});
+
+export const AdminFeedbackKindInputSchema = z.object({
+  finalKind: FeedbackKindSchema,
+});
+
+export const AdminConfirmPaymentInputSchema = z.object({
+  deliveryUrl: httpsUrl("Link chính thức"),
+  sourceCodeUrl: httpsUrl("Link mã nguồn").optional(),
+  guideUrl: httpsUrl("Link hướng dẫn").optional(),
+});
+
+export const AiFeedbackClassificationSchema = z.object({
+  items: z
+    .array(z.object({ index: z.number().int().min(0), kind: FeedbackKindSchema }))
+    .max(10),
+});
+export type AiFeedbackClassification = z.infer<typeof AiFeedbackClassificationSchema>;

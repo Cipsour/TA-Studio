@@ -1,6 +1,9 @@
 import {
   AiAnalysisResultSchema,
   AiChatTurnSchema,
+  AiFeedbackClassificationSchema,
+  type AiFeedbackClassification,
+  type FeedbackKind,
   CUSTOMER_GROUP_LABELS,
   IdeaSummarySchema,
   type AiAnalysisResult,
@@ -296,7 +299,7 @@ interface AnthropicResponse {
 }
 
 async function callClaudeJson<T>(params: {
-  purpose: "CHAT" | "SUMMARY" | "ANALYSIS";
+  purpose: "CHAT" | "SUMMARY" | "ANALYSIS" | "FEEDBACK_CLASSIFY";
   system: string;
   messages: Array<{ role: "user" | "assistant"; content: string }>;
   schema: { safeParse: (d: unknown) => { success: true; data: T } | { success: false } };
@@ -580,4 +583,41 @@ export async function generateAiAnalysis(params: {
   }
 
   return { analysis: aiRes.data, source: "ai" };
+}
+
+/**
+ * U08: AI phân loại góp ý theo SPEC v1. Trả mảng cùng độ dài với items; null = chưa phân loại (thầy tự duyệt).
+ * Không có key, vượt trần chi phí hoặc AI trả sai định dạng đều về null, không chặn khách gửi góp ý.
+ */
+export async function classifyFeedbackItems(params: {
+  requestId: string;
+  specMarkdown: string;
+  items: string[];
+}): Promise<(FeedbackKind | null)[]> {
+  const empty = params.items.map(() => null);
+  if (!getEnv().ANTHROPIC_API_KEY || params.items.length === 0) return empty;
+
+  const system = [
+    "Bạn phân loại góp ý của khách cho TA Studio, dựa trên SPEC đã khoá (chỉ thầy Tuấn Anh đọc kết quả).",
+    "BUG: app làm sai hoặc thiếu so với SPEC. IN_SCOPE: chỉnh sửa nhỏ nằm trong phạm vi SPEC (chữ, màu, thứ tự, cách hiển thị).",
+    "OUT_OF_SCOPE: tính năng, màn hình hoặc dữ liệu mới không có trong SPEC.",
+    'Trả về DUY NHẤT JSON: {"items":[{"index":0,"kind":"BUG"|"IN_SCOPE"|"OUT_OF_SCOPE"}]}. Không giải thích.',
+  ].join("\n");
+
+  const list = params.items.map((t, i) => `${i}. ${t}`).join("\n");
+  const aiRes = await callClaudeJson<AiFeedbackClassification>({
+    purpose: "FEEDBACK_CLASSIFY",
+    system,
+    messages: [{ role: "user", content: `SPEC:\n${params.specMarkdown}\n\nGÓP Ý:\n${list}` }],
+    schema: AiFeedbackClassificationSchema,
+    requestId: params.requestId,
+    maxTokens: 400,
+  });
+  if (!aiRes) return empty;
+
+  const result: (FeedbackKind | null)[] = [...empty];
+  for (const item of aiRes.data.items) {
+    if (item.index < result.length) result[item.index] = item.kind;
+  }
+  return result;
 }

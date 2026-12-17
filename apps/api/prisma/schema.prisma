@@ -156,6 +156,7 @@ model ProjectRequest {
   id                     String        @id @default(cuid())
   code                   String        @unique // mã ngắn dễ đọc, vd TAS-2701-007
   trackTokenHash         String        @unique // hash của projectToken trong /du-an/:projectToken
+  trackTokenEnc          String? // projectToken mã hoá AES-256-GCM (khoá từ SESSION_SECRET) để gửi lại link trong email đợt 2
   status                 RequestStatus @default(PENDING_EMAIL)
   group                  CustomerGroup
   customerId             String
@@ -166,6 +167,11 @@ model ProjectRequest {
   reviewDueAt            DateTime? // confirmedAt + 48 giờ
   rejectReason           String?
   lastCustomerActivityAt DateTime      @default(now()) // để tạm dừng sau 14 ngày im lặng
+  pausedFromStatus       RequestStatus? // trạng thái trước khi PAUSED, để khách quay lại đúng chỗ
+  deliveryUrl            String? // link chính thức, chỉ lộ cho khách khi DELIVERED
+  sourceCodeUrl          String?
+  guideUrl               String?
+  deliveredAt            DateTime?
   createdAt              DateTime      @default(now())
   updatedAt              DateTime      @updatedAt
 
