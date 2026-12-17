@@ -642,6 +642,21 @@ export function AdminDashboardPage() {
                   >
                     Tạo báo giá & chép tin Zalo
                   </button>
+
+                  {selected.quotes.length > 0 && (
+                    <div className="space-y-1 pt-2">
+                      <div className="font-bold">Lịch sử báo giá (mới nhất trên cùng, bản mới không xoá bản cũ)</div>
+                      <ol className="m-0 pl-5 space-y-1">
+                        {selected.quotes.map((q, idx) => (
+                          <li key={q.id}>
+                            {new Date(q.createdAt).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })} ·{" "}
+                            {PACKAGE_LABELS[q.package]} · {formatVnd(q.price)} · {q.deliveryDays} ngày
+                            {idx === 0 ? " (đang dùng)" : ""}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
                 </div>
 
                 {zaloText && (
