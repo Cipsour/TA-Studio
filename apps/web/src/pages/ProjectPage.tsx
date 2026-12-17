@@ -11,6 +11,8 @@ import {
 import { Layout } from "../components/Layout";
 import { BRAND } from "../content/landing";
 import { ApiError, apiFetch } from "../lib/api";
+import { ProjectFlowSections } from "../components/ProjectFlowSections";
+import type { ProjectFlow } from "../lib/flowTypes";
 
 interface ProjectDetailResponse {
   code: string;
@@ -33,6 +35,7 @@ interface ProjectDetailResponse {
     label: string;
     publishedAt: string | null;
   } | null;
+  flow: ProjectFlow;
   events: Array<{
     id: string;
     toStatus: RequestStatus;
@@ -45,7 +48,7 @@ const PROGRESS_STEPS: Array<{ label: string; statuses: RequestStatus[] }> = [
   { label: "Đã gửi yêu cầu", statuses: ["PENDING_EMAIL"] },
   { label: "Đã xác nhận email", statuses: ["CONFIRMED", "NEED_INFO"] },
   { label: "Đã gửi báo giá", statuses: ["QUOTED"] },
-  { label: "Đã đồng ý (không cọc)", statuses: ["QUOTE_ACCEPTED", "IN_PROGRESS"] },
+  { label: "Đã đồng ý (không cọc)", statuses: ["QUOTE_ACCEPTED", "IN_PROGRESS", "PAUSED"] },
   { label: "Bản chạy thử", statuses: ["DEMO"] },
   { label: "Nghiệm thu & bàn giao", statuses: ["ACCEPTED_UNPAID", "DELIVERED"] },
 ];
@@ -135,15 +138,15 @@ export function ProjectPage() {
   return (
     <Layout>
       <div className="max-w-[720px] mx-auto px-4 py-8 space-y-5">
-        {loading && <div className="ta-card p-6">Đang tải thông tin dự án…</div>}
+        {loading && !data && <div className="ta-card p-6">Đang tải thông tin dự án…</div>}
 
-        {!loading && error && (
+        {!loading && !data && error && (
           <div className="ta-card p-6" style={{ color: "var(--ta-danger)" }}>
             {error}
           </div>
         )}
 
-        {!loading && data && (
+        {data && (
           <>
             <div className="ta-dark-block rounded-2xl p-6 space-y-2">
               <p className="text-xs font-semibold text-white/75 m-0">
@@ -293,7 +296,17 @@ export function ProjectPage() {
               </div>
             )}
 
-            {data.latestQuote && (
+            {projectToken && (
+              <ProjectFlowSections
+                projectToken={projectToken}
+                status={data.status}
+                flow={data.flow}
+                latestQuote={data.latestQuote}
+                onChanged={load}
+              />
+            )}
+
+            {data.latestQuote && !data.flow.actions.canRespondQuote && (
               <div className="ta-card p-6 space-y-2">
                 <h2 className="text-lg font-bold m-0">Báo giá đã gửi</h2>
                 <div className="flex justify-between">
@@ -303,27 +316,6 @@ export function ProjectPage() {
                 <div className="text-sm" style={{ color: "var(--ta-ink-sub)" }}>
                   Thời gian làm dự kiến: {data.latestQuote.deliveryDays} ngày · Gồm{" "}
                   {data.latestQuote.includedRounds} vòng góp ý · Không đặt cọc.
-                </div>
-              </div>
-            )}
-
-            {data.latestDemo && (
-              <div className="ta-card p-6 space-y-3">
-                <span
-                  className="inline-block text-xs font-bold px-2.5 py-1 rounded"
-                  style={{ backgroundColor: "var(--ta-accent)", color: "#193E38" }}
-                >
-                  {data.latestDemo.label}
-                </span>
-                <div>
-                  <a
-                    href={data.latestDemo.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="ta-btn-primary px-5 inline-flex items-center no-underline"
-                  >
-                    Mở bản chạy thử ↗
-                  </a>
                 </div>
               </div>
             )}

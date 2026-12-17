@@ -111,6 +111,83 @@ test.describe("T22 · Luồng chính TA Studio ở màn hình điện thoại 36
     await page.getByRole("button", { name: /Tạo báo giá & chép tin Zalo/i }).click();
     await expect(page.getByText(/Mẫu tin gửi Zalo/i)).toBeVisible();
     await expect(page.getByText(/không cần đặt cọc/i)).toBeVisible();
+
+    // ── U16: luồng đợt 2 đầy đủ ──────────────────────────────────────
+    const adminDetailUrl = page.url();
+    const flowPanel = page.getByRole("heading", { name: /Đợt 2/ });
+    await expect(flowPanel).toBeVisible();
+
+    // 8. Thầy gửi email báo giá
+    await page.getByRole("button", { name: "Gửi email báo giá" }).click();
+    await expect(page.getByText("Đã gửi email báo giá cho khách.")).toBeVisible();
+
+    // 9. Khách đồng ý báo giá trên trang theo dõi
+    await page.goto(trackHref!);
+    await expect(page.getByRole("heading", { name: "Báo giá của bạn" })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    await page.getByRole("button", { name: "Đồng ý báo giá" }).click();
+    await expect(page.getByText(/Bạn đã đồng ý báo giá/)).toBeVisible();
+    await expect(page.getByText("Mô tả đã chốt (SPEC v1)")).toBeVisible();
+
+    // 10. Thầy bắt đầu làm, thêm demo, tick đã kiểm tra rồi công bố
+    await page.goto(adminDetailUrl);
+    await page.getByRole("button", { name: "Bắt đầu làm" }).click();
+    await expect(page.getByText("Đã chuyển sang Đang làm.")).toBeVisible();
+    await page.getByPlaceholder("https://ten-app.vercel.app").fill("https://quiz-e2e.vercel.app");
+    await page.getByRole("button", { name: /Thêm \(khách chưa thấy\)/ }).click();
+    const publishBtn = page.getByRole("button", { name: /Công bố \+ mở vòng góp ý/ });
+    await expect(publishBtn).toBeDisabled();
+    await page.getByLabel("Tôi đã mở và kiểm tra bản này").check();
+    await publishBtn.click();
+    await expect(page.getByText(/Đã công bố bản chạy thử/)).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+
+    // 11. Khách mở demo, gửi 2 mục góp ý
+    await page.goto(trackHref!);
+    await expect(page.getByRole("link", { name: /Mở bản chạy thử/ })).toHaveAttribute("href", "https://quiz-e2e.vercel.app");
+    await expect(page.getByText("Đã dùng 0/2 vòng góp ý")).toBeVisible();
+    await page.getByLabel("Những chỗ bạn muốn chỉnh").fill("- Chữ câu hỏi to hơn\n- Nút Bắt đầu bị lệch");
+    await expect(page.getByText("2/10 mục")).toBeVisible();
+    await page.getByRole("button", { name: "Gửi góp ý vòng này" }).click();
+    await expect(page.getByText(/Đã gửi góp ý/)).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+
+    // 12. Thầy chốt cả 2 mục là lỗi (không tính vòng)
+    await page.goto(adminDetailUrl);
+    const kindSelects = page.locator("select").filter({ has: page.locator('option[value="BUG"]') });
+    await expect(kindSelects).toHaveCount(2);
+    for (let i = 0; i < 2; i++) {
+      await kindSelects.nth(i).selectOption("BUG");
+      await expect(page.getByText("Đã lưu loại góp ý.")).toBeVisible();
+    }
+
+    // 13. Khách nghiệm thu, thấy mã VietQR có số tiền
+    await page.goto(trackHref!);
+    await expect(page.getByText("Đã dùng 0/2 vòng góp ý")).toHaveCount(0);
+    page.once("dialog", (d) => void d.accept());
+    await page.getByRole("button", { name: "Nghiệm thu" }).click();
+    await expect(page.getByRole("heading", { name: "Thanh toán" })).toBeVisible();
+    const qr = page.getByRole("img", { name: /Mã VietQR/ });
+    await expect(qr).toHaveAttribute("src", /img\.vietqr\.io\/image\/970436-0123456789/);
+    // Số tiền trên QR = giá báo giá đã đồng ý (2 mục đều là lỗi nên không cộng phí vòng)
+    const amountText = await page.getByText(/\d[\d.]* đ$/).first().textContent();
+    const amount = Number((amountText ?? "").replace(/\D/g, ""));
+    expect(amount).toBeGreaterThan(0);
+    await expect(qr).toHaveAttribute("src", new RegExp(`amount=${amount}&`));
+    await expect(page.getByRole("link", { name: /Mở app chính thức/ })).toHaveCount(0);
+    await expectNoHorizontalOverflow(page);
+
+    // 14. Thầy xác nhận đã nhận tiền, nhập link chính thức
+    await page.goto(adminDetailUrl);
+    await page.getByLabel("Link chính thức (bắt buộc)").fill("https://quiz-chinh-thuc.vercel.app");
+    await page.getByRole("button", { name: /Đã nhận tiền/ }).click();
+    await expect(page.getByText(/Đã xác nhận nhận tiền/)).toBeVisible();
+
+    // 15. Khách thấy link chính thức
+    await page.goto(trackHref!);
+    await expect(page.getByText("Đã bàn giao", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Mở app chính thức/ })).toHaveAttribute("href", "https://quiz-chinh-thuc.vercel.app");
+    await expectNoHorizontalOverflow(page);
   });
 
   test("trang chính sách và bảo vệ route /admin khi chưa đăng nhập ở 360px", async ({

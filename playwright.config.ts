@@ -36,6 +36,9 @@ export default defineConfig({
             PORT: String(PORT),
             PUBLIC_BASE_URL: baseURL,
             EMAIL_PROVIDER: "console",
+            VIETQR_BANK_BIN: "970436",
+            VIETQR_ACCOUNT_NO: "0123456789",
+            VIETQR_ACCOUNT_NAME: "TA STUDIO TEST",
             ADMIN_EMAIL: process.env.ADMIN_EMAIL || "admin@tastudio.test",
             ADMIN_INITIAL_PASSWORD:
               process.env.ADMIN_INITIAL_PASSWORD || "TestAdmin2026!",

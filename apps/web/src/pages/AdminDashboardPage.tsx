@@ -12,6 +12,7 @@ import {
   type RequestStatus,
 } from "@ta-studio/shared";
 import { Layout } from "../components/Layout";
+import { AdminFlowPanel } from "../components/AdminFlowPanel";
 import { ApiError, apiFetch } from "../lib/api";
 
 interface AdminRequestListItem {
@@ -75,6 +76,10 @@ const FILTER_TABS: Array<{ key: string; label: string }> = [
   { key: "CONFIRMED", label: "Mới (Chờ duyệt)" },
   { key: "NEED_INFO", label: "Hỏi thêm" },
   { key: "QUOTED", label: "Đã báo giá" },
+  { key: "QUOTE_ACCEPTED", label: "Đã đồng ý" },
+  { key: "IN_PROGRESS", label: "Đang làm" },
+  { key: "DEMO", label: "Đang góp ý" },
+  { key: "ACCEPTED_UNPAID", label: "Chờ tiền" },
   { key: "PENDING_EMAIL", label: "Chưa xác nhận" },
   { key: "ALL", label: "Tất cả" },
 ];
@@ -700,6 +705,13 @@ export function AdminDashboardPage() {
                     </button>
                   </div>
                 </div>
+
+                <AdminFlowPanel
+                  requestId={selected.id}
+                  status={selected.status}
+                  latestQuoteId={selected.quotes[0]?.id ?? null}
+                  onStatusChanged={() => loadDetail(selected.id)}
+                />
               </div>
             )}
           </div>

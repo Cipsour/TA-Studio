@@ -1,0 +1,65 @@
+/** Chữ hiển thị trên trang theo dõi dự án (đợt 2). Chính sách giữ đúng docs/00-quyet-dinh.md. */
+export const PROJECT_FLOW_TEXT = {
+  quote: {
+    title: "Báo giá của bạn",
+    policy: "Không đặt cọc. Đồng ý là mình bắt đầu làm; dùng thử ưng ý rồi mới thanh toán 1 lần khi nghiệm thu.",
+    accept: "Đồng ý báo giá",
+    decline: "Không đồng ý",
+    declineReasonLabel: "Lý do (không bắt buộc)",
+    declineConfirm: "Gửi từ chối",
+    accepted: "Bạn đã đồng ý báo giá. Mình bắt đầu làm và gửi bản chạy thử qua email.",
+  },
+  spec: {
+    title: "Mô tả đã chốt (SPEC v1)",
+    hint: "Đây là căn cứ để phân biệt lỗi (sửa miễn phí) với yêu cầu mới.",
+  },
+  demo: {
+    title: "Bản chạy thử",
+    open: "Mở bản chạy thử",
+    note: "Đây là bản chạy thử, chưa phải bản chính thức.",
+  },
+  feedback: {
+    title: "Gửi góp ý",
+    help: "Mỗi dòng một ý. Gửi một lần cho cả vòng, tối đa 10 mục.",
+    label: "Những chỗ bạn muốn chỉnh",
+    placeholder: "Ví dụ:\nChữ trên nút Lưu to hơn\nThêm cột Ghi chú vào danh sách",
+    submit: "Gửi góp ý vòng này",
+    sent: "Đã gửi góp ý. Mình sẽ sửa và gửi bản chạy thử mới.",
+    extraWarning: "Vòng này vượt số vòng của gói, phí",
+    roundsUsed: (used: number, included: number) => `Đã dùng ${used}/${included} vòng góp ý`,
+    deadline: "Hạn gửi",
+  },
+  acceptance: {
+    title: "Ưng ý rồi?",
+    help: "Bấm Nghiệm thu, bạn nhận mã QR để chuyển khoản. Nhận tiền xong mình gửi link chính thức và mã nguồn.",
+    button: "Nghiệm thu",
+    confirm: "Bạn chắc chắn đã dùng thử và ưng ý? Sau khi nghiệm thu sẽ không gửi thêm vòng góp ý.",
+  },
+  payment: {
+    title: "Thanh toán",
+    amount: "Số tiền",
+    note: "Nội dung chuyển khoản",
+    receiver: "Người nhận",
+    scanHint: "Mở app ngân hàng, quét mã: số tiền và nội dung được điền sẵn.",
+    noQr: "Mình sẽ gửi thông tin chuyển khoản qua Zalo.",
+    waiting: "Đang chờ mình xác nhận đã nhận tiền.",
+    free: "Dự án này miễn phí. Mình sẽ gửi link chính thức sớm.",
+  },
+  delivery: {
+    title: "Bàn giao",
+    app: "Mở app chính thức",
+    source: "Mã nguồn",
+    guide: "Hướng dẫn sử dụng",
+    warranty: "Lỗi làm sai so với mô tả đã chốt được sửa miễn phí trong 30 ngày.",
+  },
+  paused: {
+    title: "Dự án đang tạm dừng",
+    help: "Đã lâu bạn chưa phản hồi nên mình tạm dừng. Bấm Tiếp tục khi bạn sẵn sàng.",
+    button: "Tiếp tục dự án",
+  },
+  kinds: {
+    BUG: "Lỗi, sửa miễn phí",
+    IN_SCOPE: "Trong phạm vi",
+    OUT_OF_SCOPE: "Yêu cầu mới, báo giá riêng",
+  },
+} as const;
