@@ -23,6 +23,8 @@ test.describe("T22 · Luồng chính TA Studio ở màn hình điện thoại 36
     // 1. Landing page ở 360px
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("làm tay");
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /og-image\.jpg$/);
     await expectNoHorizontalOverflow(page);
 
     // Bấm vào thẻ Giáo viên trong "Việc mình hay được nhờ" → mở /chat?nhom=TEACHER
@@ -96,6 +98,7 @@ test.describe("T22 · Luồng chính TA Studio ở màn hình điện thoại 36
     // 6. Trang theo dõi dự án: đã chuyển sang Chờ duyệt
     await page.goto(trackHref!);
     await expect(page.getByText("Chờ duyệt", { exact: true })).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
     await expectNoHorizontalOverflow(page);
 
     // 7. Admin đăng nhập → thấy yêu cầu vừa xác nhận → tạo báo giá & chép tin Zalo

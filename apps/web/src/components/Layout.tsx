@@ -22,9 +22,12 @@ export function Layout({ children, hideFooter = false }: LayoutProps) {
   }, [dark]);
 
   const isHome = location.pathname === "/";
+  // Trang có token riêng của khách hoặc trang quản trị: không cho máy tìm kiếm lập chỉ mục.
+  const isPublicPage = isHome || location.pathname === "/chinh-sach";
 
   return (
     <div className="min-h-screen flex flex-col">
+      {!isPublicPage && <meta name="robots" content="noindex, nofollow" />}
       <header
         className="sticky top-0 z-30 border-b backdrop-blur-md"
         style={{

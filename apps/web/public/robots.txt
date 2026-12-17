@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+# Trang có token riêng của khách và trang quản trị: không lập chỉ mục
+Disallow: /du-an/
+Disallow: /xac-nhan/
+Disallow: /chat/
+Disallow: /admin
+Disallow: /api/
